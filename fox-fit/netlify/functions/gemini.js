@@ -5,6 +5,34 @@ const CORS_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
 };
 
+const MODELS = [
+  "gemini-2.5-flash-lite",
+  "gemini-2.5-flash",
+  "gemini-3.8-flash",
+];
+
+async function callGemini(modelName, apiKey, payload, timeoutMs) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+    modelName
+  )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    const data = await response.json();
+    return { ok: response.ok, status: response.status, data };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 exports.handler = async function (event) {
   if (event.httpMethod === "OPTIONS") {
     return { statusCode: 204, headers: CORS_HEADERS, body: "" };
@@ -23,17 +51,14 @@ exports.handler = async function (event) {
     return {
       statusCode: 500,
       headers: CORS_HEADERS,
-      body: JSON.stringify({
-        error: "Falta la variable GEMINI_API_KEY en Netlify (Llaves y secretos).",
-      }),
+      body: JSON.stringify({ error: "Falta GEMINI_API_KEY en Netlify." }),
     };
   }
 
   try {
     const body = JSON.parse(event.body || "{}");
-    const modelName = "gemini-3.8-flash";
-
     let geminiPayload;
+
     if (body.payload && typeof body.payload === "object") {
       geminiPayload = { ...body.payload };
     } else if (Array.isArray(body.contents)) {
@@ -45,28 +70,21 @@ exports.handler = async function (event) {
       };
     } else {
       const parts = [];
-      if (body.prompt) {
-        parts.push({ text: String(body.prompt) });
-      }
+      if (body.prompt) parts.push({ text: String(body.prompt) });
       if (body.imageBase64) {
         const cleanBase64 = String(body.imageBase64).replace(/^data:[^;]+;base64,/, "");
         parts.push({
-          inlineData: {
-            mimeType: body.mimeType || "image/jpeg",
-            data: cleanBase64,
-          },
+          inlineData: { mimeType: body.mimeType || "image/jpeg", data: cleanBase64 },
         });
       }
       if (parts.length === 0) {
         return {
           statusCode: 400,
           headers: CORS_HEADERS,
-          body: JSON.stringify({ error: "Solicitud vacía: envía 'contents' o 'prompt'." }),
+          body: JSON.stringify({ error: "Solicitud vacía." }),
         };
       }
-
       geminiPayload = { contents: [{ role: "user", parts }] };
-
       if (body.systemInstruction) {
         geminiPayload.systemInstruction =
           typeof body.systemInstruction === "string"
@@ -75,60 +93,42 @@ exports.handler = async function (event) {
       }
     }
 
-    // Desactiva el pensamiento largo para responder en ~1-2 segundos
     geminiPayload.generationConfig = {
+      maxOutputTokens: 600,
       ...(geminiPayload.generationConfig || {}),
       ...(body.jsonMode ? { responseMimeType: "application/json" } : {}),
-      thinkingConfig: { thinkingBudget: 0 },
     };
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      modelName
-    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    let lastError = "Ningún modelo respondió a tiempo.";
 
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 22000);
-
-    const response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(geminiPayload),
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      return {
-        statusCode: response.status,
-        headers: CORS_HEADERS,
-        body: JSON.stringify({
-          error: data?.error?.message || "Error al consultar la API de Gemini.",
-          details: data,
-        }),
-      };
+    for (const model of MODELS) {
+      try {
+        const res = await callGemini(model, apiKey, geminiPayload, 8500);
+        if (res.ok) {
+          const text =
+            res.data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
+          return {
+            statusCode: 200,
+            headers: CORS_HEADERS,
+            body: JSON.stringify({ ...res.data, text, modelUsed: model }),
+          };
+        }
+        lastError = `${model}: ${res.data?.error?.message || res.status}`;
+      } catch (e) {
+        lastError = `${model}: ${e.name === "AbortError" ? "tiempo agotado" : e.message}`;
+      }
     }
 
-    const text =
-      data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-
     return {
-      statusCode: 200,
+      statusCode: 502,
       headers: CORS_HEADERS,
-      body: JSON.stringify({ ...data, text }),
+      body: JSON.stringify({ error: lastError }),
     };
   } catch (err) {
-    const isTimeout = err.name === "AbortError";
     return {
-      statusCode: isTimeout ? 504 : 500,
+      statusCode: 500,
       headers: CORS_HEADERS,
-      body: JSON.stringify({
-        error: isTimeout
-          ? "La API de Gemini tardó demasiado en responder."
-          : "Error interno en la función de Netlify.",
-        details: err.message,
-      }),
+      body: JSON.stringify({ error: err.message }),
     };
   }
 };
