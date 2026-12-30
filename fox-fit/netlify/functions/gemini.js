@@ -6,9 +6,8 @@ const CORS_HEADERS = {
 };
 
 const MODELS = [
-  { name: "gemini-2.5-flash-lite", timeout: 6000, noThink: false },
-  { name: "gemini-2.5-flash", timeout: 6000, noThink: true },
-  { name: "gemini-3.8-flash", timeout: 20000, noThink: true },
+  { name: "gemini-3.5-flash-lite", timeout: 12000, noThink: false },
+  { name: "gemini-3.8-flash", timeout: 15000, noThink: true },
 ];
 
 async function callGemini(modelName, apiKey, payload, timeoutMs) {
