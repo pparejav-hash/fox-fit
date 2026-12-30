@@ -36,7 +36,7 @@ exports.handler = async function (event) {
 
   try {
     const body = JSON.parse(event.body || "{}");
-    const requestedModel = body.model || "gemini-2.5-flash";
+    const requestedModel = "gemini-3.8-flash";
 
     // Construye el payload compatible con la API REST de Gemini
     let geminiPayload;
