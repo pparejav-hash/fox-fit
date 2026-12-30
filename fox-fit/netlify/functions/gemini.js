@@ -1,7 +1,3 @@
-// Netlify Function: netlify/functions/gemini.js
-// Puente seguro entre FOX FIT (index.html) y la API de Google Gemini.
-// Lee la variable de entorno GEMINI_API_KEY configurada en Netlify.
-
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
@@ -28,29 +24,23 @@ exports.handler = async function (event) {
       statusCode: 500,
       headers: CORS_HEADERS,
       body: JSON.stringify({
-        error:
-          "Falta la variable GEMINI_API_KEY en Netlify (Llaves y secretos).",
+        error: "Falta la variable GEMINI_API_KEY en Netlify (Llaves y secretos).",
       }),
     };
   }
 
   try {
     const body = JSON.parse(event.body || "{}");
-    const requestedModel = "gemini-3.8-flash";
+    const modelName = "gemini-3.8-flash";
 
-    // Construye el payload compatible con la API REST de Gemini
     let geminiPayload;
     if (body.payload && typeof body.payload === "object") {
       geminiPayload = body.payload;
     } else if (Array.isArray(body.contents)) {
       geminiPayload = {
         contents: body.contents,
-        ...(body.systemInstruction
-          ? { systemInstruction: body.systemInstruction }
-          : {}),
-        ...(body.generationConfig
-          ? { generationConfig: body.generationConfig }
-          : {}),
+        ...(body.systemInstruction ? { systemInstruction: body.systemInstruction } : {}),
+        ...(body.generationConfig ? { generationConfig: body.generationConfig } : {}),
         ...(body.safetySettings ? { safetySettings: body.safetySettings } : {}),
       };
     } else {
@@ -59,10 +49,7 @@ exports.handler = async function (event) {
         parts.push({ text: String(body.prompt) });
       }
       if (body.imageBase64) {
-        const cleanBase64 = String(body.imageBase64).replace(
-          /^data:[^;]+;base64,/,
-          ""
-        );
+        const cleanBase64 = String(body.imageBase64).replace(/^data:[^;]+;base64,/, "");
         parts.push({
           inlineData: {
             mimeType: body.mimeType || "image/jpeg",
@@ -74,15 +61,11 @@ exports.handler = async function (event) {
         return {
           statusCode: 400,
           headers: CORS_HEADERS,
-          body: JSON.stringify({
-            error: "Solicitud vacía: envía 'contents' o 'prompt'.",
-          }),
+          body: JSON.stringify({ error: "Solicitud vacía: envía 'contents' o 'prompt'." }),
         };
       }
 
-      geminiPayload = {
-        contents: [{ role: "user", parts }],
-      };
+      geminiPayload = { contents: [{ role: "user", parts }] };
 
       if (body.systemInstruction) {
         geminiPayload.systemInstruction =
@@ -99,24 +82,15 @@ exports.handler = async function (event) {
       }
     }
 
-    async function callGemini(modelName) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-        modelName
-      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      modelName
+    )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
-      return fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(geminiPayload),
-      });
-    }
-
-    let response = await callGemini(requestedModel);
-
-    // Respaldo automático si el modelo solicitado no está disponible
-    if (response.status === 404 && requestedModel !== "gemini-2.0-flash") {
-      response = await callGemini("gemini-2.0-flash");
-    }
+    const response = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(geminiPayload),
+    });
 
     const data = await response.json();
 
@@ -125,25 +99,19 @@ exports.handler = async function (event) {
         statusCode: response.status,
         headers: CORS_HEADERS,
         body: JSON.stringify({
-          error:
-            data?.error?.message || "Error al consultar la API de Gemini.",
+          error: data?.error?.message || "Error al consultar la API de Gemini.",
           details: data,
         }),
       };
     }
 
     const text =
-      data?.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text || "")
-        .join("") || "";
+      data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
 
     return {
       statusCode: 200,
       headers: CORS_HEADERS,
-      body: JSON.stringify({
-        ...data,
-        text,
-      }),
+      body: JSON.stringify({ ...data, text }),
     };
   } catch (err) {
     return {
