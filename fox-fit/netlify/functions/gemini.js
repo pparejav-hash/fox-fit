@@ -6,9 +6,9 @@ const CORS_HEADERS = {
 };
 
 const MODELS = [
-  "gemini-2.5-flash-lite",
-  "gemini-2.5-flash",
-  "gemini-3.8-flash",
+  { name: "gemini-2.5-flash-lite", timeout: 6000, noThink: false },
+  { name: "gemini-2.5-flash", timeout: 6000, noThink: true },
+  { name: "gemini-3.8-flash", timeout: 20000, noThink: true },
 ];
 
 async function callGemini(modelName, apiKey, payload, timeoutMs) {
@@ -57,12 +57,12 @@ exports.handler = async function (event) {
 
   try {
     const body = JSON.parse(event.body || "{}");
-    let geminiPayload;
+    let basePayload;
 
     if (body.payload && typeof body.payload === "object") {
-      geminiPayload = { ...body.payload };
+      basePayload = { ...body.payload };
     } else if (Array.isArray(body.contents)) {
-      geminiPayload = {
+      basePayload = {
         contents: body.contents,
         ...(body.systemInstruction ? { systemInstruction: body.systemInstruction } : {}),
         ...(body.generationConfig ? { generationConfig: body.generationConfig } : {}),
@@ -84,45 +84,49 @@ exports.handler = async function (event) {
           body: JSON.stringify({ error: "Solicitud vacía." }),
         };
       }
-      geminiPayload = { contents: [{ role: "user", parts }] };
+      basePayload = { contents: [{ role: "user", parts }] };
       if (body.systemInstruction) {
-        geminiPayload.systemInstruction =
+        basePayload.systemInstruction =
           typeof body.systemInstruction === "string"
             ? { parts: [{ text: body.systemInstruction }] }
             : body.systemInstruction;
       }
     }
 
-    geminiPayload.generationConfig = {
-      maxOutputTokens: 600,
-      ...(geminiPayload.generationConfig || {}),
-      ...(body.jsonMode ? { responseMimeType: "application/json" } : {}),
-    };
+    const errors = [];
 
-    let lastError = "Ningún modelo respondió a tiempo.";
+    for (const m of MODELS) {
+      const payload = {
+        ...basePayload,
+        generationConfig: {
+          maxOutputTokens: 600,
+          ...(basePayload.generationConfig || {}),
+          ...(body.jsonMode ? { responseMimeType: "application/json" } : {}),
+          ...(m.noThink ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+        },
+      };
 
-    for (const model of MODELS) {
       try {
-        const res = await callGemini(model, apiKey, geminiPayload, 8500);
+        const res = await callGemini(m.name, apiKey, payload, m.timeout);
         if (res.ok) {
           const text =
             res.data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
           return {
             statusCode: 200,
             headers: CORS_HEADERS,
-            body: JSON.stringify({ ...res.data, text, modelUsed: model }),
+            body: JSON.stringify({ ...res.data, text, modelUsed: m.name }),
           };
         }
-        lastError = `${model}: ${res.data?.error?.message || res.status}`;
+        errors.push(`${m.name}: ${res.data?.error?.message || res.status}`);
       } catch (e) {
-        lastError = `${model}: ${e.name === "AbortError" ? "tiempo agotado" : e.message}`;
+        errors.push(`${m.name}: ${e.name === "AbortError" ? "tiempo agotado" : e.message}`);
       }
     }
 
     return {
       statusCode: 502,
       headers: CORS_HEADERS,
-      body: JSON.stringify({ error: lastError }),
+      body: JSON.stringify({ error: errors.join(" | ") }),
     };
   } catch (err) {
     return {
