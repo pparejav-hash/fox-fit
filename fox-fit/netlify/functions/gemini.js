@@ -35,7 +35,7 @@ exports.handler = async function (event) {
 
     let geminiPayload;
     if (body.payload && typeof body.payload === "object") {
-      geminiPayload = body.payload;
+      geminiPayload = { ...body.payload };
     } else if (Array.isArray(body.contents)) {
       geminiPayload = {
         contents: body.contents,
@@ -73,24 +73,29 @@ exports.handler = async function (event) {
             ? { parts: [{ text: body.systemInstruction }] }
             : body.systemInstruction;
       }
-
-      if (body.generationConfig || body.jsonMode) {
-        geminiPayload.generationConfig = {
-          ...(body.generationConfig || {}),
-          ...(body.jsonMode ? { responseMimeType: "application/json" } : {}),
-        };
-      }
     }
+
+    // Desactiva el pensamiento largo para responder en ~1-2 segundos
+    geminiPayload.generationConfig = {
+      ...(geminiPayload.generationConfig || {}),
+      ...(body.jsonMode ? { responseMimeType: "application/json" } : {}),
+      thinkingConfig: { thinkingBudget: 0 },
+    };
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       modelName
     )}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 22000);
+
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(geminiPayload),
+      signal: controller.signal,
     });
+    clearTimeout(timeoutId);
 
     const data = await response.json();
 
@@ -114,11 +119,14 @@ exports.handler = async function (event) {
       body: JSON.stringify({ ...data, text }),
     };
   } catch (err) {
+    const isTimeout = err.name === "AbortError";
     return {
-      statusCode: 500,
+      statusCode: isTimeout ? 504 : 500,
       headers: CORS_HEADERS,
       body: JSON.stringify({
-        error: "Error interno en la función de Netlify.",
+        error: isTimeout
+          ? "La API de Gemini tardó demasiado en responder."
+          : "Error interno en la función de Netlify.",
         details: err.message,
       }),
     };
