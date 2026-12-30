@@ -1,0 +1,2976 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FOX FIT — Alimenta tu cuerpo. Entrena tu mente.</title>
+
+  <!-- Íconos para iPhone (PWA) y navegador + respaldo SVG inline del zorrito -->
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23344C3D'/%3E%3Cpath d='M24 44 L18 18 L42 32 Z' fill='%23E98243'/%3E%3Cpath d='M76 44 L82 18 L58 32 Z' fill='%23E98243'/%3E%3Cellipse cx='50' cy='56' rx='28' ry='23' fill='%23E98243'/%3E%3Cpath d='M24 58 C32 50 42 54 50 58 C58 54 68 50 76 58 C72 74 62 79 50 79 C38 79 28 74 24 58 Z' fill='%23F8F5ED'/%3E%3Ccircle cx='39' cy='53' r='4' fill='%23343A38'/%3E%3Ccircle cx='61' cy='53' r='4' fill='%23343A38'/%3E%3Cellipse cx='50' cy='63' rx='4.5' ry='3' fill='%23343A38'/%3E%3C/svg%3E" />
+  <link id="app-apple-icon" rel="apple-touch-icon" sizes="180x180" href="icon.png" />
+  <link id="app-manifest" rel="manifest" href="" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FOX FIT" />
+  <meta name="theme-color" content="#344C3D" />
+
+  <!-- Google Fonts: Poppins e Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            salvia: '#A8B99A',
+            forest: '#344C3D',
+            crema: '#F8F5ED',
+            beige: '#E9DFD0',
+            zorro: '#E98243',
+            charcoal: '#343A38'
+          },
+          fontFamily: {
+            poppins: ['Poppins', 'sans-serif'],
+            inter: ['Inter', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js & Lucide Icons CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #F8F5ED;
+      color: #343A38;
+      font-family: 'Inter', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    h1, h2, h3, h4, .font-poppins {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* Animaciones reactivas de FOX */
+    @keyframes foxBreathe {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-3px) scale(1.015); }
+    }
+    @keyframes foxEat {
+      0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+      25% { transform: translateY(-9px) rotate(-3deg) scale(1.04); }
+      50% { transform: translateY(-2px) rotate(3deg) scale(1.02); }
+      75% { transform: translateY(-7px) rotate(-2deg) scale(1.04); }
+    }
+    @keyframes foxHydrate {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      35% { transform: translateY(-7px) scaleY(1.06) scaleX(0.97); }
+      70% { transform: translateY(-2px) scaleY(0.98) scaleX(1.02); }
+    }
+    @keyframes foxVictory {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      30% { transform: translateY(-14px) scale(1.06); }
+      55% { transform: translateY(-4px) scale(1.01); }
+      80% { transform: translateY(-10px) scale(1.05); }
+    }
+    @keyframes foxBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(8px) scale(0.7); opacity: 0; }
+      30% { opacity: 1; }
+      100% { transform: translateY(-18px) scale(1.1); opacity: 0; }
+    }
+    @keyframes slideInBanner {
+      0% { transform: translateY(-18px) scale(0.96); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .fox-breathe { animation: foxBreathe 3.2s ease-in-out infinite; }
+    .fox-eat { animation: foxEat 0.85s ease-in-out infinite; }
+    .fox-hydrate { animation: foxHydrate 1.1s ease-in-out infinite; }
+    .fox-victory { animation: foxVictory 0.8s ease-in-out infinite; }
+    .fox-blink { transform-origin: 90px 60px; animation: foxBlink 4.5s infinite; }
+    .particle-float { animation: floatUp 1.2s ease-out infinite; }
+    .banner-enter { animation: slideInBanner 0.28s ease-out forwards; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F8F5ED; }
+    ::-webkit-scrollbar-thumb { background: #E9DFD0; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A8B99A; }
+  </style>
+</head>
+<body class="min-h-screen bg-crema text-charcoal selection:bg-salvia/40">
+
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <!-- Mini-banner flotante con FOX animado en vivo + toasts -->
+  <div id="fox-banner-root" class="fixed top-3 right-3 left-3 md:left-auto md:w-[400px] z-50 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. UTILIDADES DE FECHA Y DATOS MAESTROS
+    // =========================================================================
+    const STORAGE_KEY = 'fox_fit_portable_v2';
+
+    function formatDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayKey() {
+      return formatDateKey(new Date());
+    }
+
+    function shiftDateKey(dateKey, deltaDays) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + deltaDays);
+      return formatDateKey(dt);
+    }
+
+    function formatHumanDate(dateKey) {
+      const today = getTodayKey();
+      const yesterday = shiftDateKey(today, -1);
+      const tomorrow = shiftDateKey(today, 1);
+      const [y, m, d] = dateKey.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      const months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+      const shortStr = `${d} ${months[dt.getMonth()]}`;
+      if (dateKey === today) return `Hoy · ${shortStr}`;
+      if (dateKey === yesterday) return `Ayer · ${shortStr}`;
+      if (dateKey === tomorrow) return `Mañana · ${shortStr}`;
+      const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+      return `${days[dt.getDay()]} · ${shortStr}`;
+    }
+
+    function getDayNameEs(dateKey) {
+      const days = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+      if (!dateKey) return days[new Date().getDay()];
+      const [y, m, d] = dateKey.split('-').map(Number);
+      return days[new Date(y, m - 1, d).getDay()];
+    }
+
+    function getGreeting() {
+      const h = new Date().getHours();
+      return h < 12 ? 'Buenos días' : h < 18 ? 'Buenas tardes' : 'Buenas noches';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    const FOX_LEVELS = [
+      { level: 1, name: 'Fox Principiante', minXp: 0, maxXp: 249 },
+      { level: 2, name: 'Fox Activo', minXp: 250, maxXp: 599 },
+      { level: 3, name: 'Fox Deportista', minXp: 600, maxXp: 1199 },
+      { level: 4, name: 'Fox Atleta', minXp: 1200, maxXp: 1999 },
+      { level: 5, name: 'Fox Campeón', minXp: 2000, maxXp: 99999 }
+    ];
+
+    function getFoxLevel(xp) {
+      return FOX_LEVELS.find((l) => xp >= l.minXp && xp <= l.maxXp) || FOX_LEVELS[0];
+    }
+
+    const FOX_OUTFITS = [
+      { id: 'salvia', name: 'Camiseta Salvia', color: '#A8B99A', accent: '#344C3D', minLevel: 1 },
+      { id: 'naranja', name: 'Tank Top Naranja', color: '#E98243', accent: '#FFFFFF', minLevel: 1 },
+      { id: 'pro', name: 'Chaqueta Pro Verde', color: '#344C3D', accent: '#A8B99A', minLevel: 2 },
+      { id: 'campeon', name: 'Conjunto Campeón', color: '#24352B', accent: '#E98243', minLevel: 4 }
+    ];
+
+    const FOX_SHOES = [
+      { id: 'cream', name: 'Tenis Crema Air', color: '#F8F5ED', sole: '#E98243', minLevel: 1 },
+      { id: 'forest', name: 'Runners Bosque', color: '#344C3D', sole: '#A8B99A', minLevel: 2 },
+      { id: 'blaze', name: 'Fox Blaze Pro', color: '#E98243', sole: '#343A38', minLevel: 3 }
+    ];
+
+    const FOX_ACCESSORIES = [
+      { id: 'none', name: 'Sin accesorio', minLevel: 1 },
+      { id: 'headband', name: 'Banda Deportiva', minLevel: 1 },
+      { id: 'watch', name: 'Smartwatch Fit', minLevel: 1 },
+      { id: 'headphones', name: 'Audífonos Studio', minLevel: 2 },
+      { id: 'bottle', name: 'Botella Térmica', minLevel: 2 },
+      { id: 'medal', name: 'Medalla Dorada', minLevel: 3 }
+    ];
+
+    const FOX_SCENES = [
+      { id: 'studio', name: 'Estudio Crema', bg: 'from-[#F8F5ED] via-[#E9DFD0]/70 to-[#F8F5ED]', minLevel: 1 },
+      { id: 'park', name: 'Parque Amanecer', bg: 'from-[#DCE7D5] via-[#F8F5ED] to-[#F3DFC8]', minLevel: 1 },
+      { id: 'gym', name: 'Gimnasio Boutique', bg: 'from-[#E9DFD0] via-[#D6DFD0] to-[#C8D4C0]', minLevel: 2 },
+      { id: 'andes', name: 'Montaña Andina', bg: 'from-[#A8B99A]/50 via-[#E9DFD0] to-[#F8F5ED]', minLevel: 3 }
+    ];
+
+    const INITIAL_FOOD_DB = [
+      { id: 'f1', name: 'Arepa de maíz blanco (mediana)', portion: '1 unidad (100g)', calories: 218, protein: 4.5, carbs: 45, fat: 2.2, fiber: 3.8 },
+      { id: 'f2', name: 'Arepa con queso campesino', portion: '1 unidad (140g)', calories: 325, protein: 12.5, carbs: 44, fat: 11, fiber: 3.5 },
+      { id: 'f3', name: 'Huevos pericos (tomate y cebolla)', portion: '2 huevos (130g)', calories: 195, protein: 13.5, carbs: 4.2, fat: 13.8, fiber: 1.0 },
+      { id: 'f4', name: 'Arroz blanco cocido', portion: '1 taza (150g)', calories: 195, protein: 4.0, carbs: 42, fat: 0.6, fiber: 0.8 },
+      { id: 'f5', name: 'Fríjoles cargamanto guisados', portion: '1 taza (180g)', calories: 235, protein: 14.5, carbs: 40, fat: 2.0, fiber: 12.5 },
+      { id: 'f6', name: 'Lentejas guisadas caseras', portion: '1 taza (180g)', calories: 210, protein: 15.2, carbs: 35, fat: 1.5, fiber: 11.8 },
+      { id: 'f7', name: 'Pechuga de pollo a la plancha', portion: '150g cocida', calories: 245, protein: 46, carbs: 0, fat: 5.4, fiber: 0 },
+      { id: 'f8', name: 'Carne de res asada magra', portion: '150g cocida', calories: 275, protein: 41, carbs: 0, fat: 11.5, fiber: 0 },
+      { id: 'f9', name: 'Filete de tilapia a la plancha', portion: '150g cocido', calories: 192, protein: 39, carbs: 0, fat: 3.8, fiber: 0 },
+      { id: 'f10', name: 'Plátano maduro asado/horneado', portion: '1/2 unidad (100g)', calories: 145, protein: 1.4, carbs: 36, fat: 0.4, fiber: 2.6 },
+      { id: 'f11', name: 'Patacones de plátano verde', portion: '2 medianos (90g)', calories: 220, protein: 1.8, carbs: 34, fat: 9.0, fiber: 3.0 },
+      { id: 'f12', name: 'Papa criolla cocida', portion: '4 unidades (120g)', calories: 112, protein: 2.5, carbs: 25, fat: 0.2, fiber: 2.4 },
+      { id: 'f13', name: 'Yuca cocida', portion: '1 porción (120g)', calories: 190, protein: 1.6, carbs: 45, fat: 0.4, fiber: 2.2 },
+      { id: 'f14', name: 'Aguacate Hass', portion: '1/2 unidad (75g)', calories: 120, protein: 1.5, carbs: 6.4, fat: 11, fiber: 5.0 },
+      { id: 'f15', name: 'Sancocho de pollo casero', portion: '1 plato (400ml)', calories: 380, protein: 28, carbs: 44, fat: 9.5, fiber: 4.5 },
+      { id: 'f16', name: 'Bandeja paisa (porción completa)', portion: '1 plato grande', calories: 1080, protein: 48, carbs: 98, fat: 54, fiber: 14 },
+      { id: 'f17', name: 'Empanada colombiana de carne', portion: '1 unidad (75g)', calories: 215, protein: 6.8, carbs: 24, fat: 10.5, fiber: 1.8 },
+      { id: 'f18', name: 'Tamal tolimense / valluno', portion: '1 unidad (300g)', calories: 560, protein: 24, carbs: 58, fat: 25, fiber: 5.2 },
+      { id: 'f19', name: 'Ensalada fresca (lechuga, tomate, pepino)', portion: '1 bowl (150g)', calories: 42, protein: 1.8, carbs: 8.5, fat: 0.4, fiber: 3.2 },
+      { id: 'f20', name: 'Banano criollo', portion: '1 unidad (110g)', calories: 98, protein: 1.2, carbs: 25, fat: 0.3, fiber: 2.9 },
+      { id: 'f21', name: 'Papaya picada', portion: '1 taza (150g)', calories: 65, protein: 0.8, carbs: 16, fat: 0.3, fiber: 2.6 },
+      { id: 'f22', name: 'Yogurt griego natural sin azúcar', portion: '150g', calories: 105, protein: 15, carbs: 6, fat: 2.2, fiber: 0 },
+      { id: 'f23', name: 'Café con leche semidescremada', portion: '1 taza (220ml)', calories: 75, protein: 4.5, carbs: 6.5, fat: 3.2, fiber: 0 },
+      { id: 'f24', name: 'Pandebono tradicional (mediano)', portion: '1 unidad (60g)', calories: 190, protein: 5.5, carbs: 24, fat: 8.2, fiber: 0.8 }
+    ];
+
+    const EXERCISE_CATEGORIES = [
+      'Todas', 'Piernas y glúteos', 'Abdomen y core', 'Brazos',
+      'Espalda', 'Pecho', 'Cuerpo completo', 'Cardio', 'Movilidad', 'Estiramientos'
+    ];
+
+    // 12 ejercicios completos con animaciones biomecánicas específicas para el reproductor de Mini-Video
+    const EXERCISE_LIBRARY = [
+      {
+        id: 'ex1', name: 'Sentadillas (Squats)', category: 'Piernas y glúteos', difficulty: 'Principiante',
+        muscles: 'Cuádriceps, glúteos, core', sets: 3, reps: '12-15', restSec: 40, durationSec: 45, animType: 'squat',
+        phases: ['Fase 1: Baja la cadera atrás · Espalda recta', 'Fase 2: Empuja con talones y contrae glúteos'],
+        description: 'Ejercicio base para fortalecer piernas y glúteos cuidando las rodillas.',
+        technique: 'Pies al ancho de hombros, baja llevando cadera atrás, pecho erguido y rodillas alineadas con las puntas.',
+        errors: 'Dejar caer rodillas hacia adentro o levantar los talones del suelo.',
+        alternatives: 'Sentadilla a silla (menor impacto) o Sentadilla Copa con mancuerna.'
+      },
+      {
+        id: 'ex2', name: 'Zancadas Alternas (Lunges)', category: 'Piernas y glúteos', difficulty: 'Intermedio',
+        muscles: 'Cuádriceps, glúteo mayor, isquiotibiales', sets: 3, reps: '10 por pierna', restSec: 45, durationSec: 50, animType: 'lunge',
+        phases: ['Fase 1: Da un paso firme y baja a 90°', 'Fase 2: Impúlsate con el talón delantero para subir'],
+        description: 'Desarrolla fuerza unilateral, equilibrio y estabilidad de cadera.',
+        technique: 'Torso erguido, da un paso largo atrás o al frente y flexiona ambas rodillas cerca de 90°.',
+        errors: 'Inclinar demasiado el torso al frente o golpear la rodilla trasera contra el piso.',
+        alternatives: 'Zancada estática apoyado en silla para mayor estabilidad.'
+      },
+      {
+        id: 'ex3', name: 'Puente de Glúteo', category: 'Piernas y glúteos', difficulty: 'Principiante',
+        muscles: 'Glúteo mayor, isquiotibiales, lumbar', sets: 3, reps: '15', restSec: 35, durationSec: 45, animType: 'bridge',
+        phases: ['Fase 1: Empuja talones y eleva la cadera', 'Fase 2: Sostén 1 seg arriba y baja controlado'],
+        description: 'Activa y tonifica los glúteos sin generar impacto en rodillas.',
+        technique: 'Boca arriba, rodillas flexionadas, eleva la pelvis hasta formar línea recta hombros-cadera-rodillas.',
+        errors: 'Arquear en exceso la espalda baja al subir.',
+        alternatives: 'Puente a una pierna o con banda elástica en rodillas.'
+      },
+      {
+        id: 'ex4', name: 'Plancha Abdominal', category: 'Abdomen y core', difficulty: 'Intermedio',
+        muscles: 'Transverso abdominal, oblicuos, hombros', sets: 3, reps: '40 seg', restSec: 35, durationSec: 40, animType: 'plank',
+        phases: ['Fase 1: Alinea cabeza, espalda y talones', 'Fase 2: Activa abdomen y glúteos respirando fluido'],
+        description: 'Fortalece el core profundo y protege la columna vertebral.',
+        technique: 'Antebrazos debajo de hombros, abdomen firme hacia adentro y mirada al suelo.',
+        errors: 'Dejar caer la cadera o elevar demasiado los glúteos.',
+        alternatives: 'Plancha apoyando rodillas o plancha inclinada en banco.'
+      },
+      {
+        id: 'ex5', name: 'Flexiones de Pecho (Push-ups)', category: 'Pecho', difficulty: 'Intermedio',
+        muscles: 'Pectorales, tríceps, deltoides anterior', sets: 3, reps: '10-12', restSec: 45, durationSec: 45, animType: 'pushup',
+        phases: ['Fase 1: Baja el pecho con codos a 45°', 'Fase 2: Empuja el suelo manteniendo el core firme'],
+        description: 'Ejercicio clásico de empuje para fortalecer tren superior.',
+        technique: 'Manos ligeramente más anchas que hombros, cuerpo en tabla y bajada controlada.',
+        errors: 'Abrir codos a 90° o hundir la zona lumbar.',
+        alternatives: 'Flexiones inclinadas en mesa o apoyando rodillas.'
+      },
+      {
+        id: 'ex6', name: 'Remo con Mancuerna / Banda', category: 'Espalda', difficulty: 'Principiante',
+        muscles: 'Dorsal ancho, romboides, bíceps', sets: 3, reps: '12 por lado', restSec: 40, durationSec: 45, animType: 'row',
+        phases: ['Fase 1: Lleva el codo atrás pegado al costado', 'Fase 2: Aprieta escápula y baja lento'],
+        description: 'Mejora la postura y fortalece toda la musculatura de la espalda.',
+        technique: 'Espalda neutra inclinada, abdomen activo, tracciona el codo hacia la cadera.',
+        errors: 'Redondear la espalda o dar tirones con el torso.',
+        alternatives: 'Remo sentado con banda elástica.'
+      },
+      {
+        id: 'ex7', name: 'Press de Hombros', category: 'Brazos', difficulty: 'Principiante',
+        muscles: 'Deltoides, tríceps, trapecio superior', sets: 3, reps: '12', restSec: 40, durationSec: 45, animType: 'press',
+        phases: ['Fase 1: Empuja verticalmente sin arquear espalda', 'Fase 2: Baja controlado hasta altura de orejas'],
+        description: 'Fortalece hombros y brazos con peso ligero, mancuernas o botellas.',
+        technique: 'De pie con glúteos y abdomen firmes, empuja hacia arriba extendiendo brazos.',
+        errors: 'Arquear la espalda baja al subir los brazos.',
+        alternatives: 'Press sentado con respaldo o elevaciones laterales.'
+      },
+      {
+        id: 'ex8', name: 'Burpees Modificados', category: 'Cuerpo completo', difficulty: 'Intermedio',
+        muscles: 'Piernas, core, pecho, cardio', sets: 3, reps: '10', restSec: 45, durationSec: 45, animType: 'burpee',
+        phases: ['Fase 1: Apoya manos y extiende pies a plancha', 'Fase 2: Recoge pies y ponte de pie elevando brazos'],
+        description: 'Trabajo metabólico completo sin impacto excesivo.',
+        technique: 'Baja en sentadilla, apoya manos, pasa a plancha firme paso a paso y vuelve arriba.',
+        errors: 'Hundir la cadera al llegar a posición de plancha.',
+        alternatives: 'Burpee apoyando manos en una silla firme.'
+      },
+      {
+        id: 'ex9', name: 'Jumping Jacks', category: 'Cardio', difficulty: 'Principiante',
+        muscles: 'Cardiovascular, piernas, hombros', sets: 3, reps: '45 seg', restSec: 30, durationSec: 45, animType: 'jacks',
+        phases: ['Fase 1: Abre piernas y eleva brazos arriba', 'Fase 2: Cierra suave amortiguando con rodillas'],
+        description: 'Eleva las pulsaciones y mejora la coordinación en casa.',
+        technique: 'Aterriza suave sobre la parte media del pie manteniendo ritmo constante.',
+        errors: 'Aterrizar con piernas completamente rígidas.',
+        alternatives: 'Step Jacks sin salto (paso lateral alterno).'
+      },
+      {
+        id: 'ex10', name: 'Mountain Climbers', category: 'Cardio', difficulty: 'Intermedio',
+        muscles: 'Core, flexores de cadera, hombros, cardio', sets: 3, reps: '35 seg', restSec: 35, durationSec: 35, animType: 'climbers',
+        phases: ['Fase 1: Lleva rodilla derecha hacia el pecho', 'Fase 2: Alterna pierna manteniendo cadera estable'],
+        description: 'Combina trabajo abdominal intenso con cardio en el lugar.',
+        technique: 'Desde plancha alta, alterna rodillas al pecho sin rebotar la cadera.',
+        errors: 'Elevar demasiado los glúteos o adelantar los hombros.',
+        alternatives: 'Mountain climbers lentos o apoyando manos en banco elevado.'
+      },
+      {
+        id: 'ex11', name: 'Superman (Espalda Baja)', category: 'Espalda', difficulty: 'Principiante',
+        muscles: 'Erectores espinales, glúteos, espalda alta', sets: 3, reps: '12', restSec: 35, durationSec: 40, animType: 'superman',
+        phases: ['Fase 1: Eleva suavemente pecho y piernas del suelo', 'Fase 2: Sostén 2 seg y baja controlando el cuello'],
+        description: 'Fortalece la cadena posterior y compensa las horas sentado.',
+        technique: 'Boca abajo, mirada al tapete, eleva brazos y piernas sin forzar el cuello.',
+        errors: 'Mirar hacia arriba tensando las cervicales.',
+        alternatives: 'Superman alterno (brazo derecho y pierna izquierda).'
+      },
+      {
+        id: 'ex12', name: 'Estiramiento Gato-Vaca', category: 'Movilidad', difficulty: 'Principiante',
+        muscles: 'Columna torácica y lumbar, cuello', sets: 2, reps: '10 ciclos', restSec: 20, durationSec: 45, animType: 'catcow',
+        phases: ['Fase 1: Inhala arqueando suave (Vaca)', 'Fase 2: Exhala redondeando espalda (Gato)'],
+        description: 'Moviliza la columna y libera tensión ideal para calentamiento o cierre.',
+        technique: 'En cuatro apoyos, coordina cada movimiento lento con una respiración profunda.',
+        errors: 'Moverse demasiado rápido sin acompañar con la respiración.',
+        alternatives: 'Movilidad espinal sentado en una silla.'
+      }
+    ];
+
+    const DEFAULT_WEEKLY_MEALS = {
+      Lunes: {
+        Desayuno: { name: 'Arepa con huevos pericos y café con leche', calories: 440, protein: 22, carbs: 51, fat: 16, time: '12 min', ingredients: ['1 arepa de maíz', '2 huevos', 'Tomate y cebolla larga', '1 taza café con leche'], steps: 'Sofríe tomate y cebolla, agrega huevos batidos y sirve con arepa asada.' },
+        Almuerzo: { name: 'Pollo a la plancha, arroz, lentejas y ensalada', calories: 580, protein: 48, carbs: 64, fat: 12, time: '25 min', ingredients: ['150g pechuga de pollo', '3/4 taza arroz', '3/4 taza lentejas', 'Ensalada fresca'], steps: 'Asa el pollo con ajo y limón; acompaña con lentejas, arroz y ensalada.' },
+        Cena: { name: 'Tilapia a la plancha con papa criolla y aguacate', calories: 430, protein: 41, carbs: 30, fat: 15, time: '20 min', ingredients: ['150g filete de tilapia', '4 papas criollas', '1/2 aguacate Hass'], steps: 'Cocina las papas criollas y asa la tilapia 4 min por lado.' },
+        Snack: { name: 'Yogurt griego con banano y avena', calories: 220, protein: 16, carbs: 32, fat: 3, time: '3 min', ingredients: ['150g yogurt griego', '1/2 banano', '2 cdas avena'], steps: 'Mezcla en un bowl y disfruta.' }
+      },
+      Martes: {
+        Desayuno: { name: 'Avena tibia con papaya y huevo cocido', calories: 390, protein: 19, carbs: 54, fat: 10, time: '10 min', ingredients: ['1/2 taza avena', '1 taza leche descremada', '1 taza papaya', '1 huevo'], steps: 'Cocina la avena con leche y canela; acompaña con papaya y huevo.' },
+        Almuerzo: { name: 'Bowl colombiano: carne magra, fríjoles y plátano asado', calories: 610, protein: 46, carbs: 68, fat: 15, time: '30 min', ingredients: ['140g carne magra', '1 taza fríjoles', '1/2 plátano maduro', 'Ensalada'], steps: 'Asa la carne y el plátano maduro; sirve sobre fríjoles con ensalada.' },
+        Cena: { name: 'Tortilla de vegetales con arepa pequeña y aguacate', calories: 410, protein: 18, carbs: 42, fat: 18, time: '15 min', ingredients: ['2 huevos', 'Espinaca y tomate', '1 arepa pequeña', '1/4 aguacate'], steps: 'Saltea vegetales, añade huevos batidos y sirve con arepa.' },
+        Snack: { name: 'Papaya picada con queso campesino', calories: 195, protein: 11, carbs: 22, fat: 7, time: '3 min', ingredients: ['1 taza papaya', '45g queso campesino'], steps: 'Corta en cubos y combina.' }
+      },
+      Miércoles: {
+        Desayuno: { name: 'Arepa con queso campesino y chocolate ligero', calories: 430, protein: 18, carbs: 55, fat: 14, time: '10 min', ingredients: ['1 arepa de maíz', '50g queso campesino', '1 taza leche con cacao'], steps: 'Asa la arepa con queso encima y acompaña con cacao sin azúcar.' },
+        Almuerzo: { name: 'Sancocho de pollo equilibrado con arroz y aguacate', calories: 590, protein: 35, carbs: 70, fat: 16, time: '35 min', ingredients: ['1 plato sancocho de pollo', '1/2 taza arroz', '1/3 aguacate'], steps: 'Sirve el sancocho desgrasado con buena porción de pollo y aguacate.' },
+        Cena: { name: 'Ensalada tibia de pollo, yuca cocida y tomate', calories: 445, protein: 44, carbs: 42, fat: 10, time: '15 min', ingredients: ['140g pollo', '100g yuca cocida', 'Lechuga y tomate'], steps: 'Mezcla pollo caliente con vegetales frescos y yuca cocida.' },
+        Snack: { name: 'Banano con mantequilla de maní', calories: 195, protein: 5, carbs: 28, fat: 8, time: '2 min', ingredients: ['1 banano', '1 cda mantequilla de maní'], steps: 'Sirve en rodajas.' }
+      },
+      Jueves: {
+        Desayuno: { name: 'Huevos revueltos con espinaca, pan integral y fruta', calories: 385, protein: 20, carbs: 40, fat: 15, time: '10 min', ingredients: ['2 huevos', 'Espinaca', '2 tajadas pan integral', '1 taza papaya'], steps: 'Revuelve los huevos con espinaca y sirve con pan tostado.' },
+        Almuerzo: { name: 'Tilapia sudada en hogao con arroz y patacón al horno', calories: 560, protein: 43, carbs: 66, fat: 12, time: '25 min', ingredients: ['150g tilapia', 'Hogao casero', '3/4 taza arroz', '1 patacón horneado'], steps: 'Cocina la tilapia en hogao tapada 10 min.' },
+        Cena: { name: 'Crema de ahuyama con pollo desmechado', calories: 370, protein: 34, carbs: 35, fat: 9, time: '20 min', ingredients: ['250g ahuyama', '110g pollo desmechado', 'Caldo casero'], steps: 'Licúa la ahuyama cocida y corona con pollo desmechado.' },
+        Snack: { name: 'Yogurt griego con fruta', calories: 180, protein: 15, carbs: 22, fat: 2, time: '2 min', ingredients: ['150g yogurt griego', '1/2 taza fruta'], steps: 'Sirve fresco.' }
+      },
+      Viernes: {
+        Desayuno: { name: 'Pancakes de avena y banano con huevo aparte', calories: 420, protein: 21, carbs: 56, fat: 12, time: '12 min', ingredients: ['1/2 taza avena', '1 banano', '2 huevos', 'Canela'], steps: 'Licúa avena, banano y 1 huevo; dora en sartén.' },
+        Almuerzo: { name: 'Carne en bistec criollo, lentejas y ensalada con aguacate', calories: 605, protein: 47, carbs: 52, fat: 22, time: '25 min', ingredients: ['140g carne magra', '3/4 taza lentejas', '1/2 aguacate', 'Ensalada'], steps: 'Prepara el bistec con cebolla y tomate.' },
+        Cena: { name: 'Arepa rellena de pollo desmechado y aguacate', calories: 455, protein: 36, carbs: 46, fat: 14, time: '15 min', ingredients: ['1 arepa', '110g pollo desmechado', '1/2 aguacate'], steps: 'Mezcla pollo con aguacate y limón; rellena la arepa.' },
+        Snack: { name: 'Maní natural y manzana', calories: 215, protein: 7, carbs: 24, fat: 11, time: '1 min', ingredients: ['25g maní', '1 manzana'], steps: 'Listo para llevar.' }
+      },
+      Sábado: {
+        Desayuno: { name: 'Calentado saludable de fríjoles, arroz y huevo', calories: 470, protein: 21, carbs: 66, fat: 12, time: '12 min', ingredients: ['1/2 taza arroz', '1/2 taza fríjoles', '2 huevos'], steps: 'Saltea con hogao ligero y sirve con huevos.' },
+        Almuerzo: { name: 'Pechuga a la parrilla, papa criolla y vegetales', calories: 540, protein: 47, carbs: 50, fat: 15, time: '25 min', ingredients: ['160g pechuga', '5 papas criollas', 'Brócoli y zanahoria'], steps: 'Asa la pechuga y saltea vegetales al dente.' },
+        Cena: { name: 'Wrap integral de atún y aguacate', calories: 395, protein: 32, carbs: 36, fat: 13, time: '8 min', ingredients: ['1 tortilla integral', '1 lata atún', '1/3 aguacate'], steps: 'Mezcla y enrolla.' },
+        Snack: { name: 'Papaya con yogurt griego', calories: 170, protein: 14, carbs: 22, fat: 2, time: '3 min', ingredients: ['1 taza papaya', '120g yogurt griego'], steps: 'Sirve frío.' }
+      },
+      Domingo: {
+        Desayuno: { name: 'Arepa con queso y huevos pericos', calories: 465, protein: 23, carbs: 58, fat: 16, time: '15 min', ingredients: ['1 arepa con queso', '2 huevos pericos'], steps: 'Desayuno tradicional equilibrado.' },
+        Almuerzo: { name: 'Bandeja paisa equilibrada Fox Fit', calories: 670, protein: 46, carbs: 68, fat: 22, time: '30 min', ingredients: ['100g carne magra', '3/4 taza fríjoles', '1/2 taza arroz', '1 huevo', '1/3 aguacate', 'Plátano asado'], steps: 'Porciones balanceadas y cocción al horno/plancha.' },
+        Cena: { name: 'Sopa ligera de verduras con pollo', calories: 360, protein: 30, carbs: 42, fat: 7, time: '20 min', ingredients: ['Caldo de verduras', '100g pollo', '1 arepa pequeña'], steps: 'Cena reconfortante.' },
+        Snack: { name: 'Café con leche y banano', calories: 175, protein: 6, carbs: 32, fat: 3, time: '3 min', ingredients: ['1 taza café con leche', '1 banano'], steps: 'Merienda práctica.' }
+      }
+    };
+
+    const DEFAULT_WEEKLY_WORKOUTS = {
+      Lunes: { title: 'Piernas y Glúteos Fuertes', focus: 'Piernas y glúteos', duration: 25, mode: 'Casa sin equipos', exerciseIds: ['ex12', 'ex1', 'ex2', 'ex3', 'ex12'] },
+      Martes: { title: 'Cardio Inteligente y Core', focus: 'Cardio', duration: 20, mode: 'Casa sin equipos', exerciseIds: ['ex12', 'ex9', 'ex4', 'ex10', 'ex12'] },
+      Miércoles: { title: 'Tren Superior y Postura', focus: 'Brazos y Espalda', duration: 25, mode: 'Casa con mancuernas', exerciseIds: ['ex12', 'ex5', 'ex6', 'ex7', 'ex11'] },
+      Jueves: { title: 'Movilidad y Recuperación Activa', focus: 'Movilidad', duration: 15, mode: 'Casa sin equipos', exerciseIds: ['ex12', 'ex3', 'ex11', 'ex4'] },
+      Viernes: { title: 'Cuerpo Completo Metabólico', focus: 'Cuerpo completo', duration: 30, mode: 'Casa sin equipos', exerciseIds: ['ex12', 'ex1', 'ex5', 'ex8', 'ex10', 'ex12'] },
+      Sábado: { title: 'Cardio Energético', focus: 'Cardio', duration: 20, mode: 'Aire libre', exerciseIds: ['ex12', 'ex9', 'ex2', 'ex12'] },
+      Domingo: { title: 'Descanso y Movilidad Suave', focus: 'Movilidad', duration: 10, mode: 'Casa sin equipos', exerciseIds: ['ex12', 'ex11'] }
+    };
+
+    const BADGES_LIST = [
+      { id: 'first_meal', name: 'Primer Registro', desc: 'Registraste tu primera comida.', icon: '🥗', check: (s) => Object.values(s.dailyLogs || {}).some((d) => (d.foods || []).length > 0) },
+      { id: 'hydrated', name: 'Hidratación Pro', desc: 'Cumpliste tu meta diaria de agua.', icon: '💧', check: (s) => Object.values(s.dailyLogs || {}).some((d) => (d.waterMl || 0) >= (s.targets?.waterMl || 2000)) },
+      { id: 'first_workout', name: 'En Movimiento', desc: 'Completaste una rutina en FOX TRAINER.', icon: '🏋️', check: (s) => (s.workoutHistory || []).length >= 1 },
+      { id: 'streak_3', name: 'Racha Activa', desc: 'Constancia de 3+ días.', icon: '🔥', check: (s) => (s.gamification?.streak || 0) >= 3 },
+      { id: 'level_2', name: 'Fox Activo', desc: 'Alcanzaste 250 XP.', icon: '🦊', check: (s) => (s.gamification?.xp || 0) >= 250 },
+      { id: 'scanner_pro', name: 'Ojo de Zorro', desc: 'Usaste el Escáner de Comidas IA.', icon: '📸', check: (s) => Boolean(s.gamification?.usedScanner) }
+    ];
+
+    // Cálculo orientativo Mifflin-St Jeor (NO diagnóstico médico)
+    function calculateTargets(p) {
+      const weight = Number(p.weight) || 70;
+      const height = Number(p.height) || 170;
+      const age = Number(p.age) || 30;
+      const sex = p.sex || 'femenino';
+      const bmr = 10 * weight + 6.25 * height - 5 * age + (sex === 'masculino' ? 5 : -161);
+      const actMap = { sedentario: 1.2, ligero: 1.375, moderado: 1.55, activo: 1.725 };
+      const tdee = bmr * (actMap[p.activityLevel] || 1.375);
+
+      let calories = tdee;
+      if (p.goal === 'Perder peso') calories = Math.max(1350, tdee - 350);
+      else if (p.goal === 'Ganar fuerza') calories = tdee + 200;
+      else if (p.goal === 'Mejorar composición corporal' || p.goal === 'Tonificar') calories = tdee - 150;
+
+      calories = Math.round(calories);
+      const protein = Math.round(weight * 1.6);
+      const fat = Math.round((calories * 0.27) / 9);
+      const carbs = Math.max(100, Math.round((calories - protein * 4 - fat * 9) / 4));
+      const fiber = sex === 'masculino' ? 32 : 26;
+      const waterMl = Math.round(Math.max(2000, Math.min(3500, weight * 35)));
+      const waterGlasses = Math.max(8, Math.round(waterMl / 250));
+      const weeklyWorkoutsGoal = Number(p.weeklyWorkoutsGoal) || 4;
+      const dailyActivityMin = 25;
+
+      return { calories, protein, carbs, fat, fiber, waterMl, waterGlasses, weeklyWorkoutsGoal, dailyActivityMin };
+    }
+
+    // =========================================================================
+    // 2. ESTADO GLOBAL Y PERSISTENCIA POR DÍA (dailyLogs["YYYY-MM-DD"])
+    // =========================================================================
+    function createEmptyDayLog() {
+      return { foods: [], waterMl: 0, steps: 0, sleepHours: 7, activityMin: 0, workoutsDone: 0 };
+    }
+
+    function createInitialState(profile) {
+      const targets = calculateTargets(profile);
+      const today = getTodayKey();
+      const w = Number(profile.weight) || 70;
+      const d1 = shiftDateKey(today, -4);
+      const d2 = shiftDateKey(today, -2);
+      const d3 = shiftDateKey(today, -1);
+
+      return {
+        onboarded: true,
+        geminiApiKey: state?.geminiApiKey || '',
+        profile: { ...profile, initialWeight: w },
+        targets,
+        fox: { name: 'FOX', outfitId: 'salvia', shoeId: 'cream', accessoryId: 'headband', sceneId: 'studio' },
+        gamification: { xp: 120, streak: 3, usedScanner: false, completedChallenges: {} },
+        dailyLogs: {
+          [d3]: {
+            foods: [{ id: 's0', mealType: 'Almuerzo', name: 'Pollo a la plancha, arroz y lentejas', portion: '1 plato', calories: 580, protein: 48, carbs: 64, fat: 12, fiber: 11 }],
+            waterMl: 1750, steps: 6800, sleepHours: 7.5, activityMin: 25, workoutsDone: 1
+          },
+          [today]: {
+            foods: [{ id: 's1', mealType: 'Desayuno', name: 'Arepa con huevos pericos y café', portion: '1 plato', calories: 413, protein: 18, carbs: 49, fat: 16, fiber: 4.8 }],
+            waterMl: 500, steps: 3200, sleepHours: 7.5, activityMin: 0, workoutsDone: 0
+          }
+        },
+        customFoods: [],
+        weightHistory: [
+          { date: d1, weight: Number((w + 0.5).toFixed(1)) },
+          { date: d2, weight: Number((w + 0.2).toFixed(1)) },
+          { date: today, weight: w }
+        ],
+        weeklyMeals: DEFAULT_WEEKLY_MEALS,
+        shoppingChecked: {},
+        weeklyWorkouts: DEFAULT_WEEKLY_WORKOUTS,
+        workoutHistory: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { onboarded: false, geminiApiKey: '' };
+        const parsed = JSON.parse(raw);
+        if (parsed.onboarded && !parsed.dailyLogs) parsed.dailyLogs = {};
+        if (parsed.onboarded && parsed.profile && !parsed.profile.initialWeight) {
+          parsed.profile.initialWeight = Number(parsed.profile.weight) || 70;
+        }
+        return parsed;
+      } catch {
+        return { onboarded: false, geminiApiKey: '' };
+      }
+    }
+
+    let state = loadState();
+    let charts = { weight: null, nutrition: null };
+    let liveWorkoutInterval = null;
+    let videoAnimFrame = null;
+    let foxBannerTimeout = null;
+    let generatedAppIconUrl = '';
+
+    // =========================================================================
+    // 2.1 GENERADOR AUTOMÁTICO DEL ÍCONO 512x512 DEL ZORRITO FOX + MANIFEST PWA
+    // =========================================================================
+    function initFoxAppIcon() {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext('2d');
+
+        // Fondo verde profundo con sutil brillo radial
+        ctx.fillStyle = '#344C3D';
+        ctx.fillRect(0, 0, 512, 512);
+        const bgGrad = ctx.createRadialGradient(256, 210, 30, 256, 256, 300);
+        bgGrad.addColorStop(0, 'rgba(168, 185, 154, 0.28)');
+        bgGrad.addColorStop(1, 'rgba(30, 45, 36, 0.35)');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 512, 512);
+
+        // Oreja izquierda
+        ctx.beginPath();
+        ctx.moveTo(118, 225);
+        ctx.lineTo(86, 86);
+        ctx.lineTo(212, 154);
+        ctx.closePath();
+        ctx.fillStyle = '#E98243';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(126, 200);
+        ctx.lineTo(108, 122);
+        ctx.lineTo(186, 162);
+        ctx.closePath();
+        ctx.fillStyle = '#F8F5ED';
+        ctx.fill();
+
+        // Oreja derecha
+        ctx.beginPath();
+        ctx.moveTo(394, 225);
+        ctx.lineTo(426, 86);
+        ctx.lineTo(300, 154);
+        ctx.closePath();
+        ctx.fillStyle = '#E98243';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(386, 200);
+        ctx.lineTo(404, 122);
+        ctx.lineTo(326, 162);
+        ctx.closePath();
+        ctx.fillStyle = '#F8F5ED';
+        ctx.fill();
+
+        // Cabeza naranja zorro con volumen
+        const furGrad = ctx.createRadialGradient(220, 220, 20, 256, 285, 190);
+        furGrad.addColorStop(0, '#F59B5E');
+        furGrad.addColorStop(0.65, '#E98243');
+        furGrad.addColorStop(1, '#C86327');
+        ctx.beginPath();
+        ctx.ellipse(256, 285, 158, 130, 0, 0, Math.PI * 2);
+        ctx.fillStyle = furGrad;
+        ctx.fill();
+
+        // Cinta deportiva verde salvia
+        ctx.beginPath();
+        ctx.moveTo(108, 224);
+        ctx.quadraticCurveTo(256, 182, 404, 224);
+        ctx.lineTo(398, 252);
+        ctx.quadraticCurveTo(256, 212, 114, 252);
+        ctx.closePath();
+        ctx.fillStyle = '#A8B99A';
+        ctx.fill();
+
+        // Mejillas y hocico blanco crema
+        ctx.beginPath();
+        ctx.moveTo(106, 300);
+        ctx.bezierCurveTo(140, 260, 198, 278, 256, 294);
+        ctx.bezierCurveTo(314, 278, 372, 260, 406, 300);
+        ctx.bezierCurveTo(388, 386, 326, 416, 256, 416);
+        ctx.bezierCurveTo(186, 416, 124, 386, 106, 300);
+        ctx.closePath();
+        ctx.fillStyle = '#F8F5ED';
+        ctx.fill();
+
+        // Ojos expresivos
+        ctx.fillStyle = '#2A2F2D';
+        ctx.beginPath(); ctx.ellipse(196, 274, 22, 26, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(316, 274, 22, 26, 0, 0, Math.PI * 2); ctx.fill();
+
+        // Brillo de los ojos
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(204, 264, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(324, 264, 8, 0, Math.PI * 2); ctx.fill();
+
+        // Nariz y sonrisa
+        ctx.fillStyle = '#343A38';
+        ctx.beginPath();
+        ctx.ellipse(256, 326, 24, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#343A38';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(218, 356);
+        ctx.quadraticCurveTo(256, 388, 294, 356);
+        ctx.stroke();
+
+        generatedAppIconUrl = canvas.toDataURL('image/png');
+
+        // Actualizar favicon y apple-touch-icon dinámicamente
+        const favEl = document.getElementById('app-favicon');
+        if (favEl) {
+          favEl.type = 'image/png';
+          favEl.href = generatedAppIconUrl;
+        }
+        const appleEl = document.getElementById('app-apple-icon');
+        if (appleEl) appleEl.href = generatedAppIconUrl;
+
+        // Generar e inyectar Web App Manifest dinámico (Blob URL)
+        const manifestObj = {
+          name: 'FOX FIT',
+          short_name: 'FOX FIT',
+          description: 'Alimenta tu cuerpo. Entrena tu mente. Transforma tus hábitos.',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#F8F5ED',
+          theme_color: '#344C3D',
+          icons: [
+            { src: generatedAppIconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        const manifestEl = document.getElementById('app-manifest');
+        if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+      } catch (err) {
+        console.warn('No se pudo generar el ícono dinámico:', err);
+      }
+    }
+
+    function downloadAppIconPng() {
+      if (!generatedAppIconUrl) initFoxAppIcon();
+      if (!generatedAppIconUrl) return showSimpleToast('No se pudo generar icon.png.', 'error');
+      const a = document.createElement('a');
+      a.href = generatedAppIconUrl;
+      a.download = 'icon.png';
+      a.click();
+      showSimpleToast('¡icon.png (512×512) descargado!');
+    }
+
+    let ui = {
+      activeTab: 'home',
+      selectedDate: getTodayKey(),
+      showDateMenu: false,
+      nutritionSubTab: 'log',
+      trainerSubTab: 'plan',
+      trainerCategory: 'Todas',
+      selectedMealType: 'Almuerzo',
+      foodSearch: '',
+      showSmartFoodForm: false,
+      smartFoodLoading: false,
+      smartFoodEstimated: false,
+      smartFoodManualEdit: false,
+      smartFoodSaveToDb: true,
+      smartFood: { name: '', portion: '1 porción', calories: '', protein: '', carbs: '', fat: '', fiber: '', note: '' },
+      scanMealType: 'Almuerzo',
+      scanPreview: null,
+      scanLoading: false,
+      scanResults: null,
+      plannerDay: getDayNameEs(),
+      showShoppingList: false,
+      activeTool: 'fridge',
+      toolInput: '',
+      toolImage: null,
+      toolLoading: false,
+      toolOutput: '',
+      genGoal: 'Tonificación',
+      genDuration: 20,
+      genMode: 'Casa sin equipos',
+      genFocus: 'Cuerpo completo',
+      genLoading: false,
+      generatedRoutine: null,
+      weeklyReportLoading: false,
+      weeklyReport: '',
+      foxMood: 'happy', // happy | eat | hydrate | victory | supportive
+      foxMessage: '¡Listo para construir hábitos reales hoy! Cada paso cuenta.',
+      chatMessages: [],
+      chatSending: false,
+      onboardingStep: 1,
+      onboardingForm: {
+        name: '', age: 29, sex: 'femenino', height: 166, weight: 68, targetWeight: 63,
+        activityLevel: 'ligero', experience: 'principiante', goal: 'Mejorar composición corporal',
+        dietPrefs: 'Comida casera colombiana equilibrada', allergies: 'Ninguna', limitations: 'Ninguna'
+      }
+    };
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { console.warn(e); }
+    }
+
+    function getDayLog(dateKey = ui.selectedDate) {
+      if (!state.dailyLogs) state.dailyLogs = {};
+      if (!state.dailyLogs[dateKey]) state.dailyLogs[dateKey] = createEmptyDayLog();
+      return state.dailyLogs[dateKey];
+    }
+
+    function getDayTotals(dateKey = ui.selectedDate) {
+      const foods = getDayLog(dateKey).foods || [];
+      return foods.reduce((acc, f) => ({
+        calories: acc.calories + (Number(f.calories) || 0),
+        protein: acc.protein + (Number(f.protein) || 0),
+        carbs: acc.carbs + (Number(f.carbs) || 0),
+        fat: acc.fat + (Number(f.fat) || 0),
+        fiber: acc.fiber + (Number(f.fiber) || 0)
+      }), { calories: 0, protein: 0, carbs: 0, fat: 0, fiber: 0 });
+    }
+
+    function getRegisteredDates() {
+      const keys = Object.keys(state.dailyLogs || {});
+      if (!keys.includes(ui.selectedDate)) keys.push(ui.selectedDate);
+      return keys.sort((a, b) => b.localeCompare(a));
+    }
+
+    // =========================================================================
+    // 3. ANIMACIÓN REACTIVA DE FOX (BANNER FLOTANTE EN CUALQUIER PESTAÑA)
+    // =========================================================================
+    function triggerFoxHabitReaction(mood, message, xpAmount = 0) {
+      if (xpAmount > 0 && state.gamification) {
+        const oldLvl = getFoxLevel(state.gamification.xp).level;
+        state.gamification.xp += xpAmount;
+        const newLvl = getFoxLevel(state.gamification.xp).level;
+        saveState();
+        if (newLvl > oldLvl) {
+          message = `¡${state.fox.name} subió a Nivel ${newLvl}: ${getFoxLevel(state.gamification.xp).name}! 🎉`;
+        }
+      }
+
+      ui.foxMood = mood;
+      ui.foxMessage = message;
+
+      // Mostrar mini-banner flotante con FOX animado en vivo durante 3.5s
+      const root = document.getElementById('fox-banner-root');
+      if (root) {
+        root.innerHTML = `
+          <div class="banner-enter pointer-events-auto bg-forest text-white p-3 rounded-3xl shadow-xl border border-salvia/40 flex items-center gap-3">
+            <div class="shrink-0">
+              ${renderFoxSvg({ mood, size: 'sm', compact: true })}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-salvia">${escapeHtml(state.fox?.name || 'FOX')}</span>
+                ${xpAmount > 0 ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-zorro text-white">+${xpAmount} XP</span>` : ''}
+              </div>
+              <p class="text-xs font-medium text-white/95 leading-snug mt-0.5">${escapeHtml(message)}</p>
+            </div>
+          </div>`;
+      }
+
+      clearTimeout(foxBannerTimeout);
+      foxBannerTimeout = setTimeout(() => {
+        if (root) root.innerHTML = '';
+        ui.foxMood = 'happy';
+        if (ui.activeTab === 'home') render();
+      }, 3500);
+
+      render();
+    }
+
+    function showSimpleToast(msg, type = 'success') {
+      const root = document.getElementById('fox-banner-root');
+      if (!root) return;
+      root.innerHTML = `
+        <div class="banner-enter pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs font-semibold flex items-center gap-2 ${
+          type === 'error' ? 'bg-red-50 border-red-200 text-red-800' : 'bg-forest border-salvia/40 text-white'
+        }">
+          <span>${escapeHtml(msg)}</span>
+        </div>`;
+      clearTimeout(foxBannerTimeout);
+      foxBannerTimeout = setTimeout(() => { root.innerHTML = ''; }, 3200);
+    }
+
+    // =========================================================================
+    // 4. CONEXIÓN GEMINI API (NETLIFY FUNCTION AUTOMÁTICA + RESPALDO LOCAL)
+    // =========================================================================
+    async function callGeminiAPI({ prompt, systemInstruction, imageBase64, mimeType, jsonSchema }) {
+      const model = 'gemini-2.5-flash';
+      const parts = [{ text: prompt }];
+      if (imageBase64) {
+        parts.push({ inlineData: { mimeType: mimeType || 'image/jpeg', data: imageBase64 } });
+      }
+
+      const payload = {
+        model,
+        prompt,
+        imageBase64: imageBase64 || null,
+        mimeType: mimeType || null,
+        jsonMode: Boolean(jsonSchema),
+        contents: [{ role: 'user', parts }],
+        ...(systemInstruction ? { systemInstruction: { parts: [{ text: systemInstruction }] } } : {}),
+        ...(jsonSchema ? { generationConfig: { responseMimeType: 'application/json', responseSchema: jsonSchema } } : {})
+      };
+
+      const backupKey = (state.geminiApiKey || '').trim();
+      const isLocalFile = window.location.protocol === 'file:';
+
+      async function requestUrl(url, bodyObj) {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bodyObj)
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error?.message || data?.error || `Error ${res.status}`);
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || data?.text;
+        if (!text) throw new Error('Respuesta vacía de la IA.');
+        return text;
+      }
+
+      // 1) Intentar endpoint seguro de Netlify por defecto
+      if (!isLocalFile) {
+        try {
+          return await requestUrl('/.netlify/functions/gemini', payload);
+        } catch (err) {
+          if (!backupKey) throw err;
+        }
+      }
+
+      // 2) Respaldo local opcional si es file:// o si falló el endpoint y el usuario guardó clave
+      if (backupKey) {
+        const directPayload = {
+          contents: payload.contents,
+          ...(payload.systemInstruction ? { systemInstruction: payload.systemInstruction } : {}),
+          ...(payload.generationConfig ? { generationConfig: payload.generationConfig } : {})
+        };
+        return await requestUrl(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${backupKey}`,
+          directPayload
+        );
+      }
+
+      throw new Error('No se pudo conectar con el servidor de IA. Si estás abriendo el archivo localmente, agrega tu clave en Perfil -> Configuración de IA.');
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve({ base64: r.result.split(',')[1], mimeType: file.type || 'image/jpeg', previewUrl: r.result });
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 5. SVG DE MASCOTA FOX CON ESTADOS REACTIVOS (COMER, AGUA, VICTORIA)
+    // =========================================================================
+    function renderFoxSvg({ mood = 'happy', fox = state.fox, size = 'md', compact = false } = {}) {
+      const f = fox || { outfitId: 'salvia', shoeId: 'cream', accessoryId: 'headband', sceneId: 'studio' };
+      const outfit = FOX_OUTFITS.find((o) => o.id === f.outfitId) || FOX_OUTFITS[0];
+      const shoe = FOX_SHOES.find((s) => s.id === f.shoeId) || FOX_SHOES[0];
+      const scene = FOX_SCENES.find((s) => s.id === f.sceneId) || FOX_SCENES[0];
+      const dim = size === 'sm' ? 'w-14 h-14' : size === 'lg' ? 'w-40 h-40' : 'w-32 h-32';
+
+      const animClass =
+        mood === 'eat' ? 'fox-eat' :
+        mood === 'hydrate' ? 'fox-hydrate' :
+        mood === 'victory' ? 'fox-victory' : 'fox-breathe';
+
+      return `
+        <div class="relative flex items-center justify-center rounded-3xl overflow-hidden select-none ${compact ? '' : `bg-gradient-to-br ${scene.bg} border border-beige`} ${dim}">
+          <div class="absolute bottom-2 w-14 h-2.5 rounded-full bg-forest/15 blur-[2px]"></div>
+          <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-md ${animClass}">
+            <defs>
+              <radialGradient id="foxFur" cx="38%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#F59B5E"/><stop offset="65%" stop-color="#E98243"/><stop offset="100%" stop-color="#C86327"/>
+              </radialGradient>
+              <radialGradient id="foxCream" cx="50%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#F2E9DA"/>
+              </radialGradient>
+            </defs>
+
+            <!-- Partículas reactivas según acción -->
+            ${mood === 'eat' ? `
+              <g class="particle-float" fill="#F2C94C">
+                <circle cx="32" cy="42" r="4"/><circle cx="148" cy="36" r="4.5"/><circle cx="142" cy="64" r="3" fill="#E98243"/>
+              </g>` : ''}
+            ${mood === 'hydrate' ? `
+              <g class="particle-float" fill="#38BDF8">
+                <path d="M34 38 Q38 46 34 50 Q30 46 34 38 Z"/>
+                <path d="M146 32 Q151 42 146 47 Q141 42 146 32 Z"/>
+                <circle cx="136" cy="58" r="3.5" fill="#7DD3FC"/>
+              </g>` : ''}
+            ${mood === 'victory' ? `
+              <g class="particle-float">
+                <rect x="26" y="34" width="7" height="7" rx="1.5" fill="#E98243" transform="rotate(20 26 34)"/>
+                <rect x="142" y="30" width="8" height="8" rx="1.5" fill="#A8B99A" transform="rotate(-15 142 30)"/>
+                <circle cx="148" cy="62" r="4" fill="#F2C94C"/>
+                <circle cx="34" cy="62" r="3.5" fill="#A8B99A"/>
+              </g>` : ''}
+
+            <!-- Cola -->
+            <path d="M122 128 C154 125 162 96 144 82 C133 74 118 92 115 114 Z" fill="url(#foxFur)"/>
+            <path d="M144 82 C152 88 152 99 144 104 C139 98 138 89 144 82 Z" fill="url(#foxCream)"/>
+
+            <!-- Piernas y tenis -->
+            <rect x="68" y="132" width="14" height="24" rx="7" fill="#343A38"/>
+            <rect x="98" y="132" width="14" height="24" rx="7" fill="#343A38"/>
+            <path d="M62 154 C62 148 82 148 84 156 L84 161 L60 161 Z" fill="${shoe.color}" stroke="#343A38" stroke-width="1.2"/>
+            <rect x="60" y="159" width="25" height="3.5" rx="1.8" fill="${shoe.sole}"/>
+            <path d="M96 156 C98 148 118 148 118 154 L120 161 L96 161 Z" fill="${shoe.color}" stroke="#343A38" stroke-width="1.2"/>
+            <rect x="95" y="159" width="25" height="3.5" rx="1.8" fill="${shoe.sole}"/>
+
+            <!-- Torso -->
+            <path d="M62 92 C62 84 118 84 118 92 L114 136 C114 140 66 140 66 136 Z" fill="${outfit.color}"/>
+            <path d="M78 88 L90 100 L102 88" fill="none" stroke="${outfit.accent}" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Brazos dinámicos -->
+            ${mood === 'victory'
+              ? `<path d="M64 96 L42 66" stroke="url(#foxFur)" stroke-width="12" stroke-linecap="round"/><path d="M116 96 L138 66" stroke="url(#foxFur)" stroke-width="12" stroke-linecap="round"/>`
+              : mood === 'eat' || mood === 'hydrate'
+              ? `<path d="M64 96 L46 82" stroke="url(#foxFur)" stroke-width="11" stroke-linecap="round"/><path d="M116 96 L134 82" stroke="url(#foxFur)" stroke-width="11" stroke-linecap="round"/>`
+              : `<path d="M64 96 Q48 110 56 125" stroke="url(#foxFur)" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M116 96 Q132 110 124 125" stroke="url(#foxFur)" stroke-width="11" stroke-linecap="round" fill="none"/>`
+            }
+
+            ${f.accessoryId === 'watch' ? `<rect x="49" y="114" width="10" height="7" rx="2.5" fill="#343A38" stroke="#A8B99A" stroke-width="1.5"/>` : ''}
+            ${(f.accessoryId === 'bottle' || mood === 'hydrate') ? `<g transform="translate(126,96)"><rect x="0" y="5" width="13" height="22" rx="4" fill="#38BDF8" stroke="#344C3D" stroke-width="1.5"/><rect x="3" y="0" width="7" height="5" rx="1.5" fill="#344C3D"/></g>` : ''}
+            ${f.accessoryId === 'medal' ? `<path d="M80 90 L90 108 L100 90" fill="none" stroke="#E98243" stroke-width="2.5"/><circle cx="90" cy="112" r="7" fill="#F2C94C" stroke="#C88A12" stroke-width="1.5"/>` : ''}
+
+            <!-- Orejas y cabeza -->
+            <path d="M56 54 L46 22 L76 38 Z" fill="url(#foxFur)"/><path d="M57 48 L52 30 L70 40 Z" fill="#F8F5ED"/>
+            <path d="M124 54 L134 22 L104 38 Z" fill="url(#foxFur)"/><path d="M123 48 L128 30 L110 40 Z" fill="#F8F5ED"/>
+            <ellipse cx="90" cy="64" rx="37" ry="30" fill="url(#foxFur)"/>
+            <path d="M55 68 C62 58 76 62 90 66 C104 62 118 58 125 68 C120 88 106 94 90 94 C74 94 60 88 55 68 Z" fill="url(#foxCream)"/>
+
+            ${f.accessoryId === 'headband' ? `<path d="M56 51 Q90 42 124 51 L122 57 Q90 49 58 57 Z" fill="#344C3D"/>` : ''}
+            ${f.accessoryId === 'headphones' ? `<path d="M53 60 C53 26 127 26 127 60" fill="none" stroke="#343A38" stroke-width="4.5"/><rect x="47" y="54" width="9" height="17" rx="4" fill="#344C3D"/><rect x="124" y="54" width="9" height="17" rx="4" fill="#344C3D"/>` : ''}
+
+            <!-- Ojos y sonrisa según emoción -->
+            ${(mood === 'victory' || mood === 'eat' || mood === 'hydrate')
+              ? `<path d="M70 61 Q76 54 82 61" fill="none" stroke="#343A38" stroke-width="3" stroke-linecap="round"/><path d="M98 61 Q104 54 110 61" fill="none" stroke="#343A38" stroke-width="3" stroke-linecap="round"/>`
+              : `<g class="fox-blink"><ellipse cx="76" cy="60" rx="5.2" ry="6.2" fill="#2A2F2D"/><circle cx="77.8" cy="57.8" r="2" fill="#FFFFFF"/><ellipse cx="104" cy="60" rx="5.2" ry="6.2" fill="#2A2F2D"/><circle cx="105.8" cy="57.8" r="2" fill="#FFFFFF"/></g>`
+            }
+            <ellipse cx="90" cy="72" rx="5.5" ry="3.8" fill="#343A38"/>
+            ${mood === 'eat'
+              ? `<ellipse cx="90" cy="82" rx="6" ry="4.5" fill="#E98243" stroke="#343A38" stroke-width="1.8"/>`
+              : `<path d="M81 78 Q90 86 99 78" fill="none" stroke="#343A38" stroke-width="2.4" stroke-linecap="round"/>`
+            }
+          </svg>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 6. BARRA DE NAVEGACIÓN POR DÍA + BOTÓN "+ NUEVO DÍA"
+    // =========================================================================
+    function renderDateBar() {
+      const regDates = getRegisteredDates();
+      return `
+        <div class="bg-white rounded-2xl p-2.5 border border-beige shadow-xs flex items-center justify-between gap-2 relative">
+          <div class="flex items-center gap-1">
+            <button onclick="changeActiveDate(-1)" aria-label="Día anterior" class="w-8 h-8 rounded-xl bg-crema hover:bg-beige flex items-center justify-center text-forest transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+            <button onclick="ui.showDateMenu=!ui.showDateMenu; render();" class="px-3 py-1.5 rounded-xl bg-crema hover:bg-beige text-xs font-bold text-forest flex items-center gap-1.5 transition">
+              <i data-lucide="calendar" class="w-3.5 h-3.5 text-zorro"></i>
+              <span>${escapeHtml(formatHumanDate(ui.selectedDate))}</span>
+            </button>
+            <button onclick="changeActiveDate(1)" aria-label="Día siguiente" class="w-8 h-8 rounded-xl bg-crema hover:bg-beige flex items-center justify-center text-forest transition">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <button onclick="openNewDayModal()" class="px-3 py-1.5 rounded-xl bg-zorro hover:opacity-95 text-white text-xs font-bold flex items-center gap-1 shadow-xs shrink-0 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Nuevo día
+          </button>
+
+          ${ui.showDateMenu ? `
+            <div class="absolute top-14 left-2 right-2 sm:right-auto sm:w-72 bg-white rounded-2xl shadow-xl border border-beige p-3 z-40 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase text-forest">Días registrados</span>
+                <button onclick="ui.showDateMenu=false; render();" class="text-charcoal/50 hover:text-forest"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <div class="max-h-48 overflow-y-auto space-y-1">
+                ${regDates.map((dk) => {
+                  const tot = getDayTotals(dk);
+                  const active = dk === ui.selectedDate;
+                  return `
+                    <button onclick="selectSpecificDate('${dk}')" class="w-full px-3 py-2 rounded-xl text-left text-xs flex items-center justify-between ${active ? 'bg-forest text-white font-bold' : 'bg-crema hover:bg-beige text-charcoal'}">
+                      <span>${escapeHtml(formatHumanDate(dk))}</span>
+                      <span class="${active ? 'text-salvia' : 'text-zorro'} font-semibold">${Math.round(tot.calories)} kcal</span>
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>` : ''}
+        </div>`;
+    }
+
+    function changeActiveDate(delta) {
+      ui.selectedDate = shiftDateKey(ui.selectedDate, delta);
+      ui.showDateMenu = false;
+      getDayLog(ui.selectedDate);
+      saveState();
+      render();
+    }
+
+    function selectSpecificDate(dateKey) {
+      ui.selectedDate = dateKey;
+      ui.showDateMenu = false;
+      getDayLog(dateKey);
+      render();
+    }
+
+    function openNewDayModal() {
+      const nextDate = shiftDateKey(ui.selectedDate, 1);
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-beige shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-poppins font-bold text-lg text-forest">Iniciar un Nuevo Día</h3>
+              <button onclick="closeModal()" class="p-1.5 rounded-xl bg-crema"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <p class="text-xs text-charcoal/75 leading-relaxed">
+              Tu día actual (<strong>${escapeHtml(formatHumanDate(ui.selectedDate))}</strong>) quedará guardado intacto en tu historial. Elige la fecha para comenzar tu nuevo registro limpio:
+            </p>
+            <div>
+              <label class="text-xs font-semibold text-forest block mb-1">Fecha del nuevo día</label>
+              <input id="new-day-date-input" type="date" value="${nextDate}" class="w-full px-3.5 py-2.5 rounded-xl bg-crema border border-beige text-sm font-semibold text-forest" />
+            </div>
+            <div class="flex gap-2">
+              <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-crema border border-beige text-xs font-bold">Cancelar</button>
+              <button onclick="confirmNewDay()" class="flex-1 py-2.5 rounded-xl bg-zorro text-white text-xs font-bold">Crear e Ir al Día</button>
+            </div>
+          </div>
+        </div>`;
+      lucide.createIcons();
+    }
+
+    function confirmNewDay() {
+      const val = document.getElementById('new-day-date-input')?.value;
+      if (!val) return;
+      if (!state.dailyLogs[val]) state.dailyLogs[val] = createEmptyDayLog();
+      ui.selectedDate = val;
+      ui.showDateMenu = false;
+      saveState();
+      closeModal();
+      triggerFoxHabitReaction('happy', `¡Nuevo día iniciado (${formatHumanDate(val)})! Vamos por grandes hábitos hoy.`);
+    }
+
+    // =========================================================================
+    // 7. RENDER PRINCIPAL Y ROUTER
+    // =========================================================================
+    function render() {
+      const app = document.getElementById('app');
+      if (!state.onboarded) {
+        app.innerHTML = renderOnboarding();
+        lucide.createIcons();
+        return;
+      }
+
+      const foxLvl = getFoxLevel(state.gamification.xp);
+      const xpPct = Math.min(100, Math.round(((state.gamification.xp - foxLvl.minXp) / Math.max(1, foxLvl.maxXp - foxLvl.minXp)) * 100));
+
+      let content = '';
+      if (ui.activeTab === 'home') content = renderDashboard(foxLvl, xpPct);
+      else if (ui.activeTab === 'nutrition') content = renderNutrition();
+      else if (ui.activeTab === 'trainer') content = renderTrainer();
+      else if (ui.activeTab === 'progress') content = renderProgress();
+      else if (ui.activeTab === 'profile') content = renderProfile();
+
+      app.innerHTML = `
+        <div class="min-h-screen pb-24 md:pb-8 md:pl-64">
+          <aside class="hidden md:flex fixed left-0 top-0 bottom-0 w-64 bg-white border-r border-beige flex-col justify-between p-5 z-30">
+            <div>
+              <div class="flex items-center gap-3 mb-7">
+                <div class="w-10 h-10 rounded-2xl bg-forest text-white font-poppins font-bold text-lg flex items-center justify-center">F</div>
+                <div>
+                  <h1 class="font-poppins font-bold text-lg text-forest leading-tight">FOX FIT</h1>
+                  <p class="text-[11px] text-charcoal/60">Bienestar Inteligente</p>
+                </div>
+              </div>
+              <nav class="space-y-1.5">
+                ${[
+                  { id: 'home', label: 'Inicio', icon: 'home' },
+                  { id: 'nutrition', label: 'Mi Alimentación', icon: 'utensils' },
+                  { id: 'trainer', label: 'FOX TRAINER', icon: 'dumbbell' },
+                  { id: 'progress', label: 'Progreso', icon: 'trending-up' },
+                  { id: 'profile', label: 'Perfil y FOX', icon: 'user' }
+                ].map((n) => `
+                  <button onclick="setTab('${n.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-medium transition ${ui.activeTab === n.id ? 'bg-forest text-white shadow-sm' : 'text-charcoal/80 hover:bg-crema'}">
+                    <i data-lucide="${n.icon}" class="w-5 h-5"></i> ${n.label}
+                  </button>`).join('')}
+              </nav>
+            </div>
+            <div class="p-4 rounded-2xl bg-crema border border-beige">
+              <div class="flex justify-between text-xs font-semibold text-forest mb-1">
+                <span>${escapeHtml(state.fox.name)} · Niv. ${foxLvl.level}</span>
+                <span class="text-zorro">${state.gamification.xp} XP</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-beige overflow-hidden">
+                <div class="h-full bg-zorro rounded-full" style="width:${xpPct}%"></div>
+              </div>
+              <button onclick="openChatModal()" class="mt-3 w-full py-2 rounded-xl bg-zorro text-white text-xs font-semibold flex items-center justify-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Asistente FOX
+              </button>
+            </div>
+          </aside>
+
+          <main class="max-w-4xl mx-auto px-4 pt-4 md:px-8 md:pt-7">
+            ${content}
+          </main>
+
+          <!-- Botón Flotante Asistente FOX -->
+          <button onclick="openChatModal()" aria-label="Asistente FOX"
+            class="fixed bottom-20 right-4 md:bottom-6 md:right-6 z-40 w-14 h-14 rounded-full bg-zorro text-white shadow-lg flex items-center justify-center hover:scale-105 transition">
+            <i data-lucide="message-circle" class="w-6 h-6"></i>
+          </button>
+
+          <!-- Barra Inferior Móvil -->
+          <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-beige px-2 py-2 z-30 flex justify-around items-center">
+            ${[
+              { id: 'home', label: 'Inicio', icon: 'home' },
+              { id: 'nutrition', label: 'Nutrición', icon: 'utensils' },
+              { id: 'trainer', label: 'Entrenar', icon: 'dumbbell' },
+              { id: 'progress', label: 'Progreso', icon: 'trending-up' },
+              { id: 'profile', label: 'Perfil', icon: 'user' }
+            ].map((n) => `
+              <button onclick="setTab('${n.id}')" class="flex flex-col items-center justify-center py-1 px-3 rounded-2xl transition ${ui.activeTab === n.id ? 'text-forest bg-salvia/25 font-semibold' : 'text-charcoal/60'}">
+                <i data-lucide="${n.icon}" class="w-5 h-5"></i>
+                <span class="text-[11px] mt-0.5">${n.label}</span>
+              </button>`).join('')}
+          </nav>
+        </div>`;
+
+      lucide.createIcons();
+      if (ui.activeTab === 'progress') initProgressCharts();
+    }
+
+    function setTab(tab) {
+      ui.activeTab = tab;
+      ui.showDateMenu = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    // =========================================================================
+    // 8. ONBOARDING (3 PASOS)
+    // =========================================================================
+    function renderOnboarding() {
+      const f = ui.onboardingForm;
+      const goals = ['Perder peso', 'Mejorar composición corporal', 'Ganar fuerza', 'Tonificar', 'Mejorar resistencia', 'Mantener peso', 'Mejorar hábitos'];
+      return `
+        <div class="min-h-screen flex items-center justify-center p-4">
+          <div class="w-full max-w-lg bg-white rounded-3xl shadow-sm border border-beige p-6 md:p-8 space-y-5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-forest text-white font-poppins font-bold flex items-center justify-center">F</div>
+                <div>
+                  <h1 class="font-poppins font-bold text-forest text-base">FOX FIT</h1>
+                  <p class="text-[11px] text-charcoal/60">Alimenta tu cuerpo. Entrena tu mente.</p>
+                </div>
+              </div>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-crema text-forest border border-beige">Paso ${ui.onboardingStep} de 3</span>
+            </div>
+
+            <div class="flex justify-center">${renderFoxSvg({ mood: ui.onboardingStep === 3 ? 'victory' : 'happy', size: 'md' })}</div>
+
+            ${ui.onboardingStep === 1 ? `
+              <div class="space-y-3.5">
+                <div class="text-center">
+                  <h2 class="font-poppins text-xl font-bold text-forest">¡Hola! Soy FOX, tu compañero</h2>
+                  <p class="text-sm text-charcoal/70 mt-1">Personalicemos tu plan en menos de 1 minuto.</p>
+                </div>
+                <div>
+                  <label class="text-xs font-semibold text-forest block mb-1">¿Cómo te gustaría que te llame?</label>
+                  <input id="ob-name" value="${escapeHtml(f.name)}" placeholder="Ej. Camila, Andrés..." class="w-full px-4 py-3 rounded-2xl bg-crema border border-beige text-sm" />
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div><label class="text-xs font-semibold text-forest block mb-1">Edad</label><input id="ob-age" type="number" value="${f.age}" class="w-full px-4 py-3 rounded-2xl bg-crema border border-beige text-sm" /></div>
+                  <div><label class="text-xs font-semibold text-forest block mb-1">Sexo biológico</label>
+                    <select id="ob-sex" class="w-full px-4 py-3 rounded-2xl bg-crema border border-beige text-sm">
+                      <option value="femenino" ${f.sex === 'femenino' ? 'selected' : ''}>Femenino</option>
+                      <option value="masculino" ${f.sex === 'masculino' ? 'selected' : ''}>Masculino</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                  <div><label class="text-xs font-semibold text-forest block mb-1">Estatura (cm)</label><input id="ob-height" type="number" value="${f.height}" class="w-full px-3 py-3 rounded-2xl bg-crema border border-beige text-sm" /></div>
+                  <div><label class="text-xs font-semibold text-forest block mb-1">Peso (kg)</label><input id="ob-weight" type="number" value="${f.weight}" class="w-full px-3 py-3 rounded-2xl bg-crema border border-beige text-sm" /></div>
+                  <div><label class="text-xs font-semibold text-forest block mb-1">Meta (kg)</label><input id="ob-target" type="number" value="${f.targetWeight}" class="w-full px-3 py-3 rounded-2xl bg-crema border border-beige text-sm" /></div>
+                </div>
+                <button onclick="onboardingNext1()" class="w-full py-3.5 rounded-2xl bg-forest text-white font-semibold text-sm">Continuar →</button>
+              </div>
+            ` : ui.onboardingStep === 2 ? `
+              <div class="space-y-4">
+                <div class="text-center">
+                  <h2 class="font-poppins text-xl font-bold text-forest">Tu objetivo principal</h2>
+                  <p class="text-sm text-charcoal/70">Adaptaremos tus metas orientativas a tu ritmo.</p>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  ${goals.map((g) => `<button onclick="ui.onboardingForm.goal='${g}'; render();" class="p-3 rounded-2xl text-xs font-semibold text-left border ${f.goal === g ? 'bg-forest text-white border-forest' : 'bg-crema text-charcoal border-beige'}">${g}</button>`).join('')}
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div><label class="text-xs font-semibold text-forest block mb-1">Nivel de actividad</label>
+                    <select id="ob-act" class="w-full px-3 py-3 rounded-2xl bg-crema border border-beige text-sm">
+                      <option value="sedentario" ${f.activityLevel === 'sedentario' ? 'selected' : ''}>Sedentario</option>
+                      <option value="ligero" ${f.activityLevel === 'ligero' ? 'selected' : ''}>Ligero (1-3 días)</option>
+                      <option value="moderado" ${f.activityLevel === 'moderado' ? 'selected' : ''}>Moderado (3-5 días)</option>
+                      <option value="activo" ${f.activityLevel === 'activo' ? 'selected' : ''}>Activo (6+ días)</option>
+                    </select>
+                  </div>
+                  <div><label class="text-xs font-semibold text-forest block mb-1">Experiencia fitness</label>
+                    <select id="ob-exp" class="w-full px-3 py-3 rounded-2xl bg-crema border border-beige text-sm">
+                      <option value="principiante" ${f.experience === 'principiante' ? 'selected' : ''}>Principiante</option>
+                      <option value="intermedio" ${f.experience === 'intermedio' ? 'selected' : ''}>Intermedio</option>
+                      <option value="avanzado" ${f.experience === 'avanzado' ? 'selected' : ''}>Avanzado</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="flex gap-3">
+                  <button onclick="ui.onboardingStep=1; render();" class="px-5 py-3.5 rounded-2xl bg-crema border border-beige text-sm font-semibold">Atrás</button>
+                  <button onclick="onboardingNext2()" class="flex-1 py-3.5 rounded-2xl bg-forest text-white font-semibold text-sm">Siguiente →</button>
+                </div>
+              </div>
+            ` : `
+              <div class="space-y-3.5">
+                <div class="text-center">
+                  <h2 class="font-poppins text-xl font-bold text-forest">Preferencias y cuidado</h2>
+                  <p class="text-sm text-charcoal/70">Para adaptar recetas y entrenamientos seguros.</p>
+                </div>
+                <div><label class="text-xs font-semibold text-forest block mb-1">Preferencias alimentarias</label><input id="ob-diet" value="${escapeHtml(f.dietPrefs)}" class="w-full px-4 py-3 rounded-2xl bg-crema border border-beige text-sm" /></div>
+                <div><label class="text-xs font-semibold text-forest block mb-1">Alergias o restricciones</label><input id="ob-allergy" value="${escapeHtml(f.allergies)}" class="w-full px-4 py-3 rounded-2xl bg-crema border border-beige text-sm" /></div>
+                <div><label class="text-xs font-semibold text-forest block mb-1">Lesiones o limitaciones físicas</label><input id="ob-limit" value="${escapeHtml(f.limitations)}" class="w-full px-4 py-3 rounded-2xl bg-crema border border-beige text-sm" /></div>
+                <p class="text-[11px] text-charcoal/70 bg-crema p-3 rounded-xl border border-beige">
+                  Nota: Los cálculos nutricionales (Mifflin-St Jeor) son estimaciones orientativas basadas en evidencia y no constituyen diagnóstico médico.
+                </p>
+                <div class="flex gap-3">
+                  <button onclick="ui.onboardingStep=2; render();" class="px-5 py-3.5 rounded-2xl bg-crema border border-beige text-sm font-semibold">Atrás</button>
+                  <button onclick="finishOnboarding()" class="flex-1 py-3.5 rounded-2xl bg-zorro text-white font-bold text-sm shadow-md">¡Comenzar con FOX FIT!</button>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>`;
+    }
+
+    function onboardingNext1() {
+      const name = document.getElementById('ob-name').value.trim();
+      if (!name) return showSimpleToast('Escribe tu nombre o apodo para continuar.', 'error');
+      ui.onboardingForm.name = name;
+      ui.onboardingForm.age = Number(document.getElementById('ob-age').value) || 29;
+      ui.onboardingForm.sex = document.getElementById('ob-sex').value;
+      ui.onboardingForm.height = Number(document.getElementById('ob-height').value) || 166;
+      ui.onboardingForm.weight = Number(document.getElementById('ob-weight').value) || 68;
+      ui.onboardingForm.targetWeight = Number(document.getElementById('ob-target').value) || null;
+      ui.onboardingStep = 2;
+      render();
+    }
+
+    function onboardingNext2() {
+      ui.onboardingForm.activityLevel = document.getElementById('ob-act').value;
+      ui.onboardingForm.experience = document.getElementById('ob-exp').value;
+      ui.onboardingStep = 3;
+      render();
+    }
+
+    function finishOnboarding() {
+      ui.onboardingForm.dietPrefs = document.getElementById('ob-diet').value.trim() || 'Equilibrada';
+      ui.onboardingForm.allergies = document.getElementById('ob-allergy').value.trim() || 'Ninguna';
+      ui.onboardingForm.limitations = document.getElementById('ob-limit').value.trim() || 'Ninguna';
+      state = createInitialState({ ...ui.onboardingForm });
+      ui.selectedDate = getTodayKey();
+      saveState();
+      triggerFoxHabitReaction('victory', `¡Bienvenido, ${state.profile.name}! Soy ${state.fox.name} y transformaremos tus hábitos juntos.`);
+    }
+
+    // =========================================================================
+    // 9. DASHBOARD (INICIO): AVANCE DIARIO VS. META DIARIA Y META GENERAL
+    // =========================================================================
+    function renderDashboard(foxLvl, xpPct) {
+      const dayLog = getDayLog(ui.selectedDate);
+      const totals = getDayTotals(ui.selectedDate);
+      const t = state.targets;
+
+      // Cálculos Avance Diario
+      const calPct = Math.min(100, Math.round((totals.calories / Math.max(1, t.calories)) * 100));
+      const protPct = Math.min(100, Math.round((totals.protein / Math.max(1, t.protein)) * 100));
+      const glasses = Math.round((dayLog.waterMl || 0) / 250);
+      const targetGlasses = t.waterGlasses || 8;
+      const waterPct = Math.min(100, Math.round((glasses / Math.max(1, targetGlasses)) * 100));
+      const actMin = dayLog.activityMin || 0;
+      const actTarget = t.dailyActivityMin || 25;
+      const actPct = Math.min(100, Math.round((actMin / Math.max(1, actTarget)) * 100));
+
+      // Cálculos Avance General (Peso inicial -> Actual -> Objetivo)
+      const initW = Number(state.profile.initialWeight || state.profile.weight);
+      const curW = Number(state.profile.weight);
+      const goalW = Number(state.profile.targetWeight || curW);
+      const totalDiff = Math.abs(initW - goalW);
+      const achievedDiff = initW > goalW ? Math.max(0, initW - curW) : initW < goalW ? Math.max(0, curW - initW) : 0;
+      const weightProgressPct = totalDiff > 0.1 ? Math.min(100, Math.round((achievedDiff / totalDiff) * 100)) : 100;
+      const remainingKg = Math.abs(curW - goalW).toFixed(1);
+
+      // Entrenamientos de la semana
+      const weekWorkouts = (state.workoutHistory || []).length;
+      const weekGoal = t.weeklyWorkoutsGoal || 4;
+      const dayName = getDayNameEs(ui.selectedDate);
+      const todayPlan = state.weeklyWorkouts?.[dayName] || DEFAULT_WEEKLY_WORKOUTS.Lunes;
+      const challengeDone = (state.gamification?.completedChallenges?.[ui.selectedDate] || []).includes('walk_15');
+
+      return `
+        <div class="space-y-4">
+          <!-- Saludo -->
+          <header class="flex items-center justify-between">
+            <div>
+              <p class="text-xs text-charcoal/65">${getGreeting()}, ${dayName}</p>
+              <h2 class="font-poppins text-2xl font-bold text-forest">${escapeHtml(state.profile.name)}</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="px-3 py-1.5 rounded-full bg-white border border-beige flex items-center gap-1.5">
+                <i data-lucide="flame" class="w-4 h-4 text-zorro"></i>
+                <span class="text-xs font-bold text-forest">${state.gamification.streak} días</span>
+              </div>
+              <button onclick="openFoxStudio()" class="px-3 py-1.5 rounded-full bg-forest text-white text-xs font-semibold flex items-center gap-1">
+                <i data-lucide="award" class="w-3.5 h-3.5 text-salvia"></i> Niv. ${foxLvl.level}
+              </button>
+            </div>
+          </header>
+
+          <!-- Barra de Navegación por Día + Nuevo Día -->
+          ${renderDateBar()}
+
+          <!-- Tarjeta FOX Protagonista -->
+          <section class="bg-white rounded-3xl p-4 sm:p-5 border border-beige shadow-sm flex flex-col sm:flex-row items-center gap-4">
+            <button onclick="openFoxStudio()" class="relative shrink-0">
+              ${renderFoxSvg({ mood: ui.foxMood, size: 'md' })}
+              <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-forest text-white text-[10px] font-semibold whitespace-nowrap">
+                Personalizar
+              </span>
+            </button>
+            <div class="flex-1 w-full text-center sm:text-left">
+              <div class="flex items-center justify-center sm:justify-between gap-2 mb-1.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-zorro">${escapeHtml(state.fox.name)} · ${foxLvl.name}</span>
+                <span class="text-xs font-bold text-forest">${state.gamification.xp} XP</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-crema border border-beige text-sm text-charcoal leading-relaxed">
+                “${escapeHtml(ui.foxMessage)}”
+              </div>
+              <div class="mt-2.5 flex items-center justify-between gap-2">
+                <button onclick="ui.nutritionSubTab='scanner'; setTab('nutrition');" class="px-3 py-1.5 rounded-xl bg-zorro text-white text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="camera" class="w-3.5 h-3.5"></i> Escanear Comida
+                </button>
+                <button onclick="triggerFoxHabitReaction('happy','Los días difíciles son parte del camino. Respira, toma agua y da un solo paso hoy. Sin culpas.')" class="text-[11px] font-semibold text-forest/80 hover:text-zorro underline">
+                  ¿Día difícil?
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- TARJETA A: AVANCE DIARIO VS. META DIARIA -->
+          <section class="bg-white rounded-3xl p-5 border border-beige shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-zorro">Avance del Día</span>
+                <h3 class="font-poppins font-bold text-base text-forest">Avance Diario vs. Meta Diaria</h3>
+              </div>
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-crema border border-beige text-forest">${calPct}% cal</span>
+            </div>
+
+            <!-- Calorías destacadas -->
+            <div class="p-4 rounded-2xl bg-crema border border-beige space-y-2">
+              <div class="flex items-end justify-between">
+                <div>
+                  <p class="text-[11px] text-charcoal/65">Calorías consumidas</p>
+                  <p class="font-poppins text-2xl font-bold text-forest">
+                    ${Math.round(totals.calories).toLocaleString()} <span class="text-xs font-normal text-charcoal/60">/ ${t.calories.toLocaleString()} kcal</span>
+                  </p>
+                </div>
+                <span class="text-xs font-semibold text-forest">Faltan ${Math.max(0, t.calories - Math.round(totals.calories))} kcal</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-white border border-beige overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-salvia to-zorro rounded-full transition-all duration-500" style="width:${calPct}%"></div>
+              </div>
+            </div>
+
+            <!-- Proteína, Hidratación con +1 vaso y Actividad Física -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <!-- Proteína -->
+              <div class="p-3.5 rounded-2xl bg-crema/70 border border-beige space-y-1.5">
+                <div class="flex justify-between text-xs font-semibold text-forest">
+                  <span>Proteína</span>
+                  <span>${Math.round(totals.protein)} / ${t.protein}g</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white overflow-hidden">
+                  <div class="h-full bg-forest rounded-full" style="width:${protPct}%"></div>
+                </div>
+                <p class="text-[10px] text-charcoal/60">${protPct}% de tu meta diaria</p>
+              </div>
+
+              <!-- Hidratación + Botón rápido -->
+              <div class="p-3.5 rounded-2xl bg-crema/70 border border-beige space-y-1.5">
+                <div class="flex justify-between items-center text-xs font-semibold text-forest">
+                  <span class="flex items-center gap-1"><i data-lucide="droplets" class="w-3.5 h-3.5 text-sky-500"></i> Agua</span>
+                  <span>${glasses} / ${targetGlasses} vasos</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white overflow-hidden">
+                  <div class="h-full bg-sky-400 rounded-full transition-all" style="width:${waterPct}%"></div>
+                </div>
+                <button onclick="addWater(250)" class="w-full mt-1 py-1.5 rounded-xl bg-forest hover:bg-zorro text-white text-[11px] font-bold transition">
+                  +1 vaso (250 ml)
+                </button>
+              </div>
+
+              <!-- Actividad física -->
+              <div class="p-3.5 rounded-2xl bg-crema/70 border border-beige space-y-1.5">
+                <div class="flex justify-between text-xs font-semibold text-forest">
+                  <span>Actividad</span>
+                  <span>${actMin} / ${actTarget} min</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white overflow-hidden">
+                  <div class="h-full bg-zorro rounded-full" style="width:${actPct}%"></div>
+                </div>
+                <p class="text-[10px] font-semibold ${actMin >= actTarget ? 'text-forest' : 'text-charcoal/60'}">
+                  ${actMin >= actTarget ? '✓ Meta diaria cumplida' : 'Pendiente hoy'}
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- TARJETA B: AVANCE ACTUAL VS. META GENERAL -->
+          <section class="bg-white rounded-3xl p-5 border border-beige shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-salvia">Visión Global</span>
+                <h3 class="font-poppins font-bold text-base text-forest">Avance Actual vs. Meta General</h3>
+              </div>
+              <span class="text-xs font-semibold text-charcoal/70">${escapeHtml(state.profile.goal)}</span>
+            </div>
+
+            <!-- Peso Inicial -> Actual -> Objetivo -->
+            <div class="p-4 rounded-2xl bg-crema border border-beige space-y-2.5">
+              <div class="grid grid-cols-3 text-center">
+                <div>
+                  <p class="text-[10px] text-charcoal/60">Peso inicial</p>
+                  <p class="font-poppins font-bold text-sm text-charcoal">${initW} kg</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-zorro font-semibold">Peso actual</p>
+                  <p class="font-poppins font-bold text-lg text-forest">${curW} kg</p>
+                </div>
+                <div>
+                  <p class="text-[10px] text-charcoal/60">Meta general</p>
+                  <p class="font-poppins font-bold text-sm text-forest">${goalW} kg</p>
+                </div>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-white border border-beige overflow-hidden">
+                <div class="h-full bg-forest rounded-full transition-all" style="width:${weightProgressPct}%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] text-charcoal/70">
+                <span>Progreso: <strong>${weightProgressPct}%</strong> (${achievedDiff.toFixed(1)} kg avanzados)</span>
+                <span>A ${remainingKg} kg de tu meta</span>
+              </div>
+            </div>
+
+            <!-- Hábitos globales: Racha, Entrenos semanales y Nivel FOX -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-2xl bg-crema/70 border border-beige text-center">
+                <p class="text-[10px] text-charcoal/60">Racha activa</p>
+                <p class="font-poppins font-bold text-base text-zorro mt-0.5">${state.gamification.streak} días</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-crema/70 border border-beige text-center">
+                <p class="text-[10px] text-charcoal/60">Entrenos sem.</p>
+                <p class="font-poppins font-bold text-base text-forest mt-0.5">${weekWorkouts} / ${weekGoal}</p>
+              </div>
+              <div class="p-3 rounded-2xl bg-crema/70 border border-beige text-center">
+                <p class="text-[10px] text-charcoal/60">Nivel FOX</p>
+                <p class="font-poppins font-bold text-xs text-forest mt-1">${foxLvl.name.replace('Fox ', '')}</p>
+                <div class="w-full h-1.5 rounded-full bg-white mt-1 overflow-hidden">
+                  <div class="h-full bg-zorro" style="width:${xpPct}%"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Rutina del día + Reto del día -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <section class="bg-forest text-white rounded-3xl p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-white/15">FOX TRAINER · ${dayName}</span>
+                <h3 class="font-poppins font-bold text-lg mt-2">${escapeHtml(todayPlan.title)}</h3>
+                <p class="text-xs text-white/75 mt-1">${todayPlan.duration} min · ${escapeHtml(todayPlan.mode)}</p>
+              </div>
+              <button onclick="startDayWorkout('${dayName}')" class="mt-4 w-full py-3 rounded-2xl bg-zorro text-white font-bold text-sm flex items-center justify-center gap-2">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i> Iniciar Rutina
+              </button>
+            </section>
+
+            <section class="bg-white rounded-3xl p-5 border border-beige shadow-sm flex flex-col justify-between">
+              <div class="flex items-start gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-crema border border-beige flex items-center justify-center text-xl shrink-0">🎯</div>
+                <div>
+                  <p class="text-[10px] font-bold uppercase text-zorro">Reto del Día · +30 XP</p>
+                  <h4 class="font-poppins font-bold text-sm text-forest mt-0.5">Camina 15 minutos activos o realiza una pausa de estiramiento</h4>
+                </div>
+              </div>
+              <button onclick="completeDailyChallenge()" ${challengeDone ? 'disabled' : ''} class="mt-4 w-full py-2.5 rounded-2xl text-xs font-bold ${challengeDone ? 'bg-salvia/30 text-forest' : 'bg-forest text-white'}">
+                ${challengeDone ? '✓ Reto Completado' : 'Marcar como Completado'}
+              </button>
+            </section>
+          </div>
+        </div>`;
+    }
+
+    function addWater(ml) {
+      const log = getDayLog(ui.selectedDate);
+      log.waterMl = (log.waterMl || 0) + ml;
+      saveState();
+      triggerFoxHabitReaction('hydrate', '¡Hidratación al día! Tu cuerpo y mente lo agradecen.', 5);
+    }
+
+    function completeDailyChallenge() {
+      const done = state.gamification.completedChallenges[ui.selectedDate] || [];
+      if (done.includes('walk_15')) return;
+      state.gamification.completedChallenges[ui.selectedDate] = [...done, 'walk_15'];
+      const log = getDayLog(ui.selectedDate);
+      log.activityMin = (log.activityMin || 0) + 15;
+      saveState();
+      triggerFoxHabitReaction('victory', '¡Reto diario superado! Tu constancia marca la diferencia.', 30);
+    }
+
+    // =========================================================================
+    // 10. MÓDULO NUTRICIÓN ("MI ALIMENTACIÓN") FILTRADO POR DÍA
+    // =========================================================================
+    function renderNutrition() {
+      const totals = getDayTotals(ui.selectedDate);
+      const dayFoods = getDayLog(ui.selectedDate).foods || [];
+      const allFoods = [...(state.customFoods || []), ...INITIAL_FOOD_DB];
+      const q = ui.foodSearch.trim().toLowerCase();
+      const filtered = allFoods.filter((f) => f.name.toLowerCase().includes(q));
+      const hasExact = q ? allFoods.some((f) => f.name.trim().toLowerCase() === q) : true;
+
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-poppins text-2xl font-bold text-forest">Mi Alimentación</h2>
+              <p class="text-xs text-charcoal/65">Registro por día · Nutrición inteligente IA</p>
+            </div>
+            <button onclick="openChatModal()" class="px-3 py-2 rounded-xl bg-white border border-beige text-xs font-semibold text-forest flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-zorro"></i> Nutricionista IA
+            </button>
+          </div>
+
+          ${renderDateBar()}
+
+          <div class="grid grid-cols-4 gap-1.5 p-1.5 bg-white rounded-2xl border border-beige">
+            ${[
+              { id: 'log', label: 'Diario' },
+              { id: 'scanner', label: 'Escáner IA' },
+              { id: 'planner', label: 'Plan 7 días' },
+              { id: 'tools', label: 'Extras IA' }
+            ].map((t) => `
+              <button onclick="ui.nutritionSubTab='${t.id}'; render();" class="py-2 rounded-xl text-xs font-semibold transition ${ui.nutritionSubTab === t.id ? 'bg-forest text-white' : 'text-charcoal/70 hover:bg-crema'}">${t.label}</button>
+            `).join('')}
+          </div>
+
+          ${ui.nutritionSubTab === 'log' ? `
+            <div class="space-y-4">
+              <div class="grid grid-cols-4 gap-2 bg-white p-4 rounded-3xl border border-beige text-center">
+                <div><p class="text-[11px] text-charcoal/60">Calorías</p><p class="font-poppins font-bold text-sm text-forest">${Math.round(totals.calories)}</p></div>
+                <div><p class="text-[11px] text-charcoal/60">Proteína</p><p class="font-poppins font-bold text-sm text-forest">${Math.round(totals.protein)}g</p></div>
+                <div><p class="text-[11px] text-charcoal/60">Carbs</p><p class="font-poppins font-bold text-sm text-zorro">${Math.round(totals.carbs)}g</p></div>
+                <div><p class="text-[11px] text-charcoal/60">Grasas</p><p class="font-poppins font-bold text-sm text-forest">${Math.round(totals.fat)}g</p></div>
+              </div>
+
+              <div class="bg-white p-5 rounded-3xl border border-beige space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex gap-1.5">
+                    ${['Desayuno', 'Almuerzo', 'Cena', 'Snacks'].map((m) => `
+                      <button onclick="ui.selectedMealType='${m}'; render();" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${ui.selectedMealType === m ? 'bg-zorro text-white' : 'bg-crema text-charcoal'}">${m}</button>
+                    `).join('')}
+                  </div>
+                  <button onclick="toggleSmartFoodForm()" class="text-xs font-semibold text-forest flex items-center gap-1 hover:underline">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-zorro"></i> ${ui.showSmartFoodForm ? 'Cerrar' : 'Agregar con IA'}
+                  </button>
+                </div>
+
+                ${ui.showSmartFoodForm ? renderSmartFoodForm() : ''}
+
+                <div class="relative">
+                  <i data-lucide="search" class="w-4 h-4 text-charcoal/40 absolute left-3.5 top-3"></i>
+                  <input id="food-search-input" value="${escapeHtml(ui.foodSearch)}" oninput="onFoodSearch(this.value)" placeholder="Buscar arepa, fríjoles, pollo, aguacate, sancocho..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-crema border border-beige text-sm focus:outline-none focus:border-forest" />
+                </div>
+
+                ${q && !hasExact ? `
+                  <button onclick="openSmartFoodWithQuery()" class="w-full p-3 rounded-2xl bg-[#FFF8F1] hover:bg-[#FCECE0] border border-zorro/40 flex items-center justify-between gap-3 text-left transition">
+                    <div class="flex items-center gap-2.5">
+                      <div class="w-8 h-8 rounded-xl bg-zorro text-white flex items-center justify-center shrink-0"><i data-lucide="sparkles" class="w-4 h-4"></i></div>
+                      <div>
+                        <p class="text-xs font-bold text-forest">¿No está en la lista? Calcular “${escapeHtml(ui.foodSearch.trim())}” con IA</p>
+                        <p class="text-[11px] text-charcoal/65">Solo indica la porción y FOX estimará calorías y macros</p>
+                      </div>
+                    </div>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-zorro shrink-0"></i>
+                  </button>
+                ` : ''}
+
+                <div class="max-h-52 overflow-y-auto space-y-1.5 pr-1">
+                  ${filtered.slice(0, 14).map((f) => `
+                    <div class="flex items-center justify-between p-2.5 rounded-2xl hover:bg-crema transition">
+                      <div>
+                        <p class="text-xs font-semibold text-forest">${escapeHtml(f.name)}</p>
+                        <p class="text-[11px] text-charcoal/60">${escapeHtml(f.portion)} · ${f.calories} kcal · P:${f.protein}g C:${f.carbs}g G:${f.fat}g</p>
+                      </div>
+                      <button onclick="addFoodById('${f.id}')" class="w-8 h-8 rounded-xl bg-forest text-white flex items-center justify-center hover:bg-zorro transition shrink-0">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                      </button>
+                    </div>`).join('')}
+                </div>
+              </div>
+
+              <!-- Comidas del día seleccionado -->
+              <div class="space-y-3">
+                ${['Desayuno', 'Almuerzo', 'Cena', 'Snacks'].map((cat) => {
+                  const items = dayFoods.filter((x) => x.mealType === cat);
+                  const kcal = items.reduce((s, i) => s + i.calories, 0);
+                  return `
+                    <div class="bg-white p-4 rounded-3xl border border-beige">
+                      <div class="flex justify-between items-center mb-2">
+                        <h4 class="font-poppins font-bold text-sm text-forest">${cat}</h4>
+                        <span class="text-xs font-semibold text-zorro">${kcal} kcal</span>
+                      </div>
+                      ${items.length === 0 ? `<p class="text-xs text-charcoal/50">Sin registros en este día.</p>` : items.map((it) => `
+                        <div class="flex items-center justify-between text-xs bg-crema px-3 py-2 rounded-xl mb-1.5">
+                          <div>
+                            <p class="font-semibold text-charcoal">${escapeHtml(it.name)} <span class="font-normal text-charcoal/60">(${escapeHtml(it.portion)})</span></p>
+                            <p class="text-[11px] text-charcoal/60">${it.calories} kcal · P:${it.protein}g C:${it.carbs}g G:${it.fat}g</p>
+                          </div>
+                          <button onclick="deleteFoodLog('${it.id}')" class="text-charcoal/40 hover:text-red-500 p-1"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                        </div>`).join('')}
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : ui.nutritionSubTab === 'scanner' ? renderScannerSubTab()
+            : ui.nutritionSubTab === 'planner' ? renderPlannerSubTab()
+            : renderAiToolsSubTab()}
+        </div>`;
+    }
+
+    function renderSmartFoodForm() {
+      const sf = ui.smartFood;
+      return `
+        <div class="p-4 rounded-2xl bg-crema border border-beige space-y-3">
+          <div>
+            <p class="text-xs font-bold text-forest flex items-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-zorro"></i> Registro inteligente con IA</p>
+            <p class="text-[11px] text-charcoal/65">Escribe solo el alimento y la porción; FOX estima el resto.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-semibold text-forest block mb-1">Alimento o plato *</label>
+              <input value="${escapeHtml(sf.name)}" oninput="ui.smartFood.name=this.value" placeholder="Ej. Pandebono, Ajiaco, Jugo de lulo..." class="w-full px-3 py-2.5 rounded-xl bg-white border border-beige text-xs" />
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-forest block mb-1">Porción o cantidad *</label>
+              <input value="${escapeHtml(sf.portion)}" oninput="ui.smartFood.portion=this.value" placeholder="Ej. 1 unidad mediana, 150g, 1 plato..." class="w-full px-3 py-2.5 rounded-xl bg-white border border-beige text-xs" />
+            </div>
+          </div>
+          <button onclick="estimateSmartFoodWithAI()" ${ui.smartFoodLoading ? 'disabled' : ''} class="w-full py-2.5 rounded-xl bg-zorro text-white text-xs font-bold flex items-center justify-center gap-2 disabled:opacity-50">
+            <i data-lucide="${ui.smartFoodLoading ? 'refresh-cw' : 'sparkles'}" class="w-4 h-4 ${ui.smartFoodLoading ? 'animate-spin' : ''}"></i>
+            ${ui.smartFoodLoading ? 'FOX está calculando la porción...' : 'Calcular con IA'}
+          </button>
+
+          ${ui.smartFoodEstimated ? `
+            <div class="p-3.5 rounded-2xl bg-white border border-salvia/60 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-forest">Estimación orientativa</span>
+                <span class="font-poppins text-sm font-bold text-zorro">${sf.calories} kcal</span>
+              </div>
+              <div class="grid grid-cols-4 gap-2 text-center bg-crema p-2.5 rounded-xl">
+                <div><p class="text-[10px] text-charcoal/60">Proteína</p><p class="text-xs font-bold text-forest">${sf.protein}g</p></div>
+                <div><p class="text-[10px] text-charcoal/60">Carbs</p><p class="text-xs font-bold text-zorro">${sf.carbs}g</p></div>
+                <div><p class="text-[10px] text-charcoal/60">Grasas</p><p class="text-xs font-bold text-forest">${sf.fat}g</p></div>
+                <div><p class="text-[10px] text-charcoal/60">Fibra</p><p class="text-xs font-bold text-forest">${sf.fiber}g</p></div>
+              </div>
+              <p class="text-[11px] text-charcoal/80 bg-[#FFF8F1] p-2.5 rounded-xl border border-zorro/25">
+                <strong>Aviso:</strong> ${escapeHtml(sf.note)} (Estimación orientativa).
+              </p>
+              <button onclick="ui.smartFoodManualEdit=!ui.smartFoodManualEdit; render();" class="text-[11px] font-semibold text-forest flex items-center gap-1 hover:underline">
+                <i data-lucide="edit-3" class="w-3.5 h-3.5"></i> ${ui.smartFoodManualEdit ? 'Ocultar edición manual' : 'Editar valores manualmente'}
+              </button>
+              ${ui.smartFoodManualEdit ? `
+                <div class="grid grid-cols-5 gap-1.5">
+                  <input type="number" value="${sf.calories}" oninput="ui.smartFood.calories=this.value" placeholder="Kcal" class="px-2 py-1.5 rounded-lg bg-crema border border-beige text-xs" />
+                  <input type="number" step="0.1" value="${sf.protein}" oninput="ui.smartFood.protein=this.value" placeholder="Prot" class="px-2 py-1.5 rounded-lg bg-crema border border-beige text-xs" />
+                  <input type="number" step="0.1" value="${sf.carbs}" oninput="ui.smartFood.carbs=this.value" placeholder="Carb" class="px-2 py-1.5 rounded-lg bg-crema border border-beige text-xs" />
+                  <input type="number" step="0.1" value="${sf.fat}" oninput="ui.smartFood.fat=this.value" placeholder="Grasa" class="px-2 py-1.5 rounded-lg bg-crema border border-beige text-xs" />
+                  <input type="number" step="0.1" value="${sf.fiber}" oninput="ui.smartFood.fiber=this.value" placeholder="Fibra" class="px-2 py-1.5 rounded-lg bg-crema border border-beige text-xs" />
+                </div>` : ''}
+              <label class="flex items-center gap-2 text-xs cursor-pointer">
+                <input type="checkbox" ${ui.smartFoodSaveToDb ? 'checked' : ''} onchange="ui.smartFoodSaveToDb=this.checked" class="w-4 h-4 accent-forest" />
+                <span>Guardar en "Mis alimentos"</span>
+              </label>
+              <button onclick="saveSmartFood()" class="w-full py-2.5 rounded-xl bg-forest text-white text-xs font-bold">
+                Guardar en ${ui.selectedMealType}
+              </button>
+            </div>` : ''}
+        </div>`;
+    }
+
+    function onFoodSearch(val) {
+      ui.foodSearch = val;
+      render();
+      const inp = document.getElementById('food-search-input');
+      if (inp) { inp.focus(); inp.setSelectionRange(val.length, val.length); }
+    }
+
+    function toggleSmartFoodForm() {
+      ui.showSmartFoodForm = !ui.showSmartFoodForm;
+      ui.smartFoodEstimated = false;
+      ui.smartFoodManualEdit = false;
+      render();
+    }
+
+    function openSmartFoodWithQuery() {
+      ui.smartFood = { name: ui.foodSearch.trim(), portion: '1 porción', calories: '', protein: '', carbs: '', fat: '', fiber: '', note: '' };
+      ui.smartFoodEstimated = false;
+      ui.smartFoodManualEdit = false;
+      ui.showSmartFoodForm = true;
+      render();
+    }
+
+    async function estimateSmartFoodWithAI() {
+      const name = (ui.smartFood.name || '').trim();
+      const portion = (ui.smartFood.portion || '').trim();
+      if (!name || !portion) return showSimpleToast('Escribe el alimento y la porción.', 'error');
+      ui.smartFoodLoading = true;
+      ui.smartFoodEstimated = false;
+      render();
+      try {
+        const raw = await callGeminiAPI({
+          prompt: `Estima la información nutricional aproximada para: "${name}" en la porción exacta: "${portion}". Considera gastronomía colombiana/latinoamericana si aplica. Devuelve calorías (kcal), proteínas (g), carbohidratos (g), grasas (g), fibra (g) y una nota breve.`,
+          systemInstruction: 'Eres un nutricionista basado en evidencia experto en comida colombiana y latinoamericana.',
+          jsonSchema: {
+            type: 'OBJECT',
+            properties: {
+              calories: { type: 'NUMBER' }, protein: { type: 'NUMBER' }, carbs: { type: 'NUMBER' },
+              fat: { type: 'NUMBER' }, fiber: { type: 'NUMBER' }, note: { type: 'STRING' }
+            },
+            required: ['calories', 'protein', 'carbs', 'fat', 'fiber', 'note']
+          }
+        });
+        const p = JSON.parse(raw);
+        ui.smartFood.calories = Math.round(Number(p.calories) || 0);
+        ui.smartFood.protein = Number((Number(p.protein) || 0).toFixed(1));
+        ui.smartFood.carbs = Number((Number(p.carbs) || 0).toFixed(1));
+        ui.smartFood.fat = Number((Number(p.fat) || 0).toFixed(1));
+        ui.smartFood.fiber = Number((Number(p.fiber) || 0).toFixed(1));
+        ui.smartFood.note = p.note || 'Estimación basada en preparación casera estándar.';
+        ui.smartFoodEstimated = true;
+      } catch (e) {
+        showSimpleToast(e.message || 'Error calculando con IA.', 'error');
+      } finally {
+        ui.smartFoodLoading = false;
+        render();
+      }
+    }
+
+    function saveSmartFood() {
+      const sf = ui.smartFood;
+      const item = {
+        id: `cf_${Date.now()}`,
+        name: sf.name.trim(),
+        portion: sf.portion.trim() || '1 porción',
+        calories: Math.round(Number(sf.calories) || 0),
+        protein: Number((Number(sf.protein) || 0).toFixed(1)),
+        carbs: Number((Number(sf.carbs) || 0).toFixed(1)),
+        fat: Number((Number(sf.fat) || 0).toFixed(1)),
+        fiber: Number((Number(sf.fiber) || 0).toFixed(1))
+      };
+      if (ui.smartFoodSaveToDb) state.customFoods = [item, ...(state.customFoods || [])];
+      addFoodEntry(ui.selectedMealType, item);
+      ui.showSmartFoodForm = false;
+      ui.smartFoodEstimated = false;
+      ui.foodSearch = '';
+      render();
+    }
+
+    function addFoodById(id) {
+      const all = [...(state.customFoods || []), ...INITIAL_FOOD_DB];
+      const f = all.find((x) => x.id === id);
+      if (f) addFoodEntry(ui.selectedMealType, f);
+    }
+
+    function addFoodEntry(mealType, food) {
+      const log = getDayLog(ui.selectedDate);
+      log.foods.push({
+        id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        mealType,
+        name: food.name,
+        portion: food.portion || '1 porción',
+        calories: Math.round(Number(food.calories) || 0),
+        protein: Number((Number(food.protein) || 0).toFixed(1)),
+        carbs: Number((Number(food.carbs) || 0).toFixed(1)),
+        fat: Number((Number(food.fat) || 0).toFixed(1)),
+        fiber: Number((Number(food.fiber) || 0).toFixed(1))
+      });
+      saveState();
+      triggerFoxHabitReaction('eat', `¡Qué buena elección! Registraste ${food.name} en ${mealType}.`, 15);
+    }
+
+    function deleteFoodLog(id) {
+      const log = getDayLog(ui.selectedDate);
+      log.foods = log.foods.filter((x) => x.id !== id);
+      saveState();
+      showSimpleToast('Alimento eliminado del registro');
+      render();
+    }
+
+    function renderScannerSubTab() {
+      return `
+        <div class="bg-white p-5 rounded-3xl border border-beige space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-poppins font-bold text-base text-forest">Escáner de Comidas IA</h3>
+              <p class="text-xs text-charcoal/65">Toma o sube una foto de tu plato.</p>
+            </div>
+            <select onchange="ui.scanMealType=this.value" class="px-3 py-1.5 rounded-xl bg-crema border border-beige text-xs font-semibold">
+              ${['Desayuno', 'Almuerzo', 'Cena', 'Snacks'].map((m) => `<option ${ui.scanMealType === m ? 'selected' : ''}>${m}</option>`).join('')}
+            </select>
+          </div>
+
+          <label class="block border-2 border-dashed border-salvia rounded-3xl p-6 text-center cursor-pointer bg-crema/60 hover:bg-crema transition">
+            <input type="file" accept="image/*" capture="environment" onchange="handleScanUpload(event)" class="hidden" />
+            ${ui.scanPreview
+              ? `<img src="${ui.scanPreview}" alt="Plato" class="max-h-52 mx-auto rounded-2xl object-cover shadow-sm" />`
+              : `<div class="space-y-2"><div class="w-14 h-14 mx-auto rounded-2xl bg-forest text-white flex items-center justify-center"><i data-lucide="camera" class="w-7 h-7"></i></div><p class="text-sm font-semibold text-forest">Tocar para tomar foto o subir imagen</p></div>`
+            }
+          </label>
+
+          ${ui.scanLoading ? `<div class="p-4 rounded-2xl bg-crema flex items-center gap-3 text-sm text-forest"><i data-lucide="refresh-cw" class="w-5 h-5 animate-spin text-zorro"></i><span>Analizando alimentos y porciones...</span></div>` : ''}
+
+          ${ui.scanResults ? `
+            <div class="space-y-3">
+              <div class="p-3 rounded-2xl bg-[#FFF8F1] border border-zorro/30 text-xs text-charcoal">
+                <strong>Estimación orientativa:</strong> Las fotografías no permiten conocer con exactitud aceites ocultos ni peso exacto. Revisa o edita antes de guardar.
+              </div>
+              <h4 class="font-poppins font-bold text-sm text-forest">${escapeHtml(ui.scanResults.dishName || 'Plato detectado')}</h4>
+              ${(ui.scanResults.items || []).map((it, idx) => `
+                <div class="p-3 rounded-2xl bg-crema border border-beige flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-xs font-bold text-forest">${escapeHtml(it.name)}</p>
+                    <p class="text-[11px] text-charcoal/65">${escapeHtml(it.portion)} · P:${it.protein}g C:${it.carbs}g G:${it.fat}g</p>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <input type="number" value="${it.calories}" oninput="ui.scanResults.items[${idx}].calories=Number(this.value)" class="w-16 px-2 py-1 rounded-lg bg-white border border-beige text-xs font-bold text-zorro text-right" />
+                    <span class="text-[11px]">kcal</span>
+                  </div>
+                </div>`).join('')}
+              <button onclick="confirmScanResults()" class="w-full py-3 rounded-2xl bg-forest text-white font-bold text-sm">
+                Confirmar y Guardar en ${ui.scanMealType}
+              </button>
+            </div>` : ''}
+        </div>`;
+    }
+
+    async function handleScanUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const { base64, mimeType, previewUrl } = await fileToBase64(file);
+      ui.scanPreview = previewUrl;
+      ui.scanLoading = true;
+      ui.scanResults = null;
+      render();
+      try {
+        const raw = await callGeminiAPI({
+          prompt: 'Identifica los alimentos visibles en esta foto (considera comida colombiana/latam si aplica). Estima porción, calorías, proteínas, carbohidratos, grasas y fibra en español.',
+          systemInstruction: 'Eres un nutricionista experto en visión computacional.',
+          imageBase64: base64,
+          mimeType,
+          jsonSchema: {
+            type: 'OBJECT',
+            properties: {
+              dishName: { type: 'STRING' },
+              items: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    name: { type: 'STRING' }, portion: { type: 'STRING' },
+                    calories: { type: 'NUMBER' }, protein: { type: 'NUMBER' },
+                    carbs: { type: 'NUMBER' }, fat: { type: 'NUMBER' }, fiber: { type: 'NUMBER' }
+                  }
+                }
+              }
+            }
+          }
+        });
+        ui.scanResults = JSON.parse(raw);
+        state.gamification.usedScanner = true;
+        saveState();
+      } catch (err) {
+        showSimpleToast(err.message || 'No se pudo analizar la foto.', 'error');
+      } finally {
+        ui.scanLoading = false;
+        render();
+      }
+    }
+
+    function confirmScanResults() {
+      (ui.scanResults?.items || []).forEach((it) => addFoodEntry(ui.scanMealType, it));
+      ui.scanResults = null;
+      ui.scanPreview = null;
+      ui.nutritionSubTab = 'log';
+      render();
+    }
+
+    function renderPlannerSubTab() {
+      const days = Object.keys(DEFAULT_WEEKLY_MEALS);
+      const dayMeals = state.weeklyMeals?.[ui.plannerDay] || DEFAULT_WEEKLY_MEALS.Lunes;
+      const allIngredients = Array.from(new Set(
+        Object.values(state.weeklyMeals || DEFAULT_WEEKLY_MEALS).flatMap((d) =>
+          Object.values(d).flatMap((m) => m.ingredients || [])
+        )
+      ));
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white p-4 rounded-3xl border border-beige space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-poppins font-bold text-sm text-forest">Plan Semanal Colombiano</h3>
+              <button onclick="ui.showShoppingList=!ui.showShoppingList; render();" class="px-3 py-1.5 rounded-xl bg-crema border border-beige text-xs font-semibold text-forest flex items-center gap-1">
+                <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i> ${ui.showShoppingList ? 'Ver Menú' : 'Lista de Mercado'}
+              </button>
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto pb-1">
+              ${days.map((d) => `
+                <button onclick="ui.plannerDay='${d}'; render();" class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 ${ui.plannerDay === d ? 'bg-forest text-white' : 'bg-crema text-charcoal'}">${d.slice(0, 3)}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${ui.showShoppingList ? `
+            <div class="bg-white p-5 rounded-3xl border border-beige space-y-3">
+              <h4 class="font-poppins font-bold text-base text-forest">Lista de Mercado Semanal</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-96 overflow-y-auto">
+                ${allIngredients.map((ing) => {
+                  const chk = Boolean(state.shoppingChecked?.[ing]);
+                  return `
+                    <button onclick="toggleShopping('${escapeHtml(ing).replace(/'/g, "\\'")}')" class="p-3 rounded-2xl border text-left text-xs flex items-center gap-2.5 ${chk ? 'bg-crema border-beige line-through text-charcoal/50' : 'bg-white border-beige'}">
+                      <span class="w-4 h-4 rounded border flex items-center justify-center ${chk ? 'bg-forest border-forest text-white' : 'border-salvia'}">${chk ? '✓' : ''}</span>
+                      <span>${escapeHtml(ing)}</span>
+                    </button>`;
+                }).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${['Desayuno', 'Almuerzo', 'Cena', 'Snack'].map((slot) => {
+                const m = dayMeals[slot];
+                if (!m) return '';
+                return `
+                  <div class="bg-white p-4 rounded-3xl border border-beige space-y-2">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="text-[10px] font-bold uppercase text-zorro">${slot} · ${m.time}</span>
+                        <h4 class="font-poppins font-bold text-sm text-forest">${escapeHtml(m.name)}</h4>
+                        <p class="text-[11px] text-charcoal/65">${m.calories} kcal · P:${m.protein}g C:${m.carbs}g G:${m.fat}g</p>
+                      </div>
+                      <button onclick="registerPlannedMeal('${ui.plannerDay}','${slot}')" class="px-3 py-1.5 rounded-xl bg-forest text-white text-xs font-semibold shrink-0">+ Registrar</button>
+                    </div>
+                    <p class="text-xs text-charcoal/80"><strong>Ingredientes:</strong> ${(m.ingredients || []).join(', ')}.</p>
+                    <p class="text-xs text-charcoal/70"><strong>Preparación:</strong> ${escapeHtml(m.steps)}</p>
+                  </div>`;
+              }).join('')}
+            </div>`}
+        </div>`;
+    }
+
+    function toggleShopping(item) {
+      if (!state.shoppingChecked) state.shoppingChecked = {};
+      state.shoppingChecked[item] = !state.shoppingChecked[item];
+      saveState();
+      render();
+    }
+
+    function registerPlannedMeal(day, slot) {
+      const m = state.weeklyMeals?.[day]?.[slot];
+      if (!m) return;
+      addFoodEntry(slot === 'Snack' ? 'Snacks' : slot, { ...m, portion: '1 receta' });
+    }
+
+    function renderAiToolsSubTab() {
+      return `
+        <div class="space-y-4">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${[
+              { id: 'fridge', label: 'Nevera IA', icon: 'refrigerator' },
+              { id: 'label', label: 'Etiquetas', icon: 'scan-barcode' },
+              { id: 'whatToEat', label: '¿Qué comer?', icon: 'help-circle' },
+              { id: 'restaurant', label: 'Restaurante', icon: 'store' }
+            ].map((t) => `
+              <button onclick="ui.activeTool='${t.id}'; ui.toolOutput=''; ui.toolImage=null; render();" class="p-3 rounded-2xl border text-xs font-semibold flex flex-col items-center gap-1.5 ${ui.activeTool === t.id ? 'bg-forest text-white border-forest' : 'bg-white border-beige'}">
+                <i data-lucide="${t.icon}" class="w-5 h-5"></i> ${t.label}
+              </button>`).join('')}
+          </div>
+
+          <div class="bg-white p-5 rounded-3xl border border-beige space-y-3">
+            <h3 class="font-poppins font-bold text-base text-forest">
+              ${ui.activeTool === 'fridge' ? 'Nevera Inteligente' : ui.activeTool === 'label' ? 'Analizador de Etiquetas' : ui.activeTool === 'whatToEat' ? '¿Qué puedo comer ahora?' : 'Modo Restaurante'}
+            </h3>
+            ${(ui.activeTool === 'fridge' || ui.activeTool === 'label') ? `
+              <label class="block p-3.5 rounded-2xl bg-crema border border-dashed border-salvia text-center cursor-pointer text-xs font-semibold text-forest">
+                <input type="file" accept="image/*" onchange="handleToolImage(event)" class="hidden" />
+                ${ui.toolImage ? '✅ Imagen cargada (toca para cambiar)' : '📸 Subir foto (opcional)'}
+              </label>` : ''}
+            ${ui.activeTool !== 'whatToEat' ? `
+              <textarea rows="2" oninput="ui.toolInput=this.value" placeholder="Escribe ingredientes, producto o tipo de restaurante..." class="w-full p-3 rounded-2xl bg-crema border border-beige text-sm">${escapeHtml(ui.toolInput)}</textarea>` : ''}
+            <button onclick="runAiTool()" ${ui.toolLoading ? 'disabled' : ''} class="w-full py-3 rounded-2xl bg-zorro text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50">
+              <i data-lucide="${ui.toolLoading ? 'refresh-cw' : 'sparkles'}" class="w-4 h-4 ${ui.toolLoading ? 'animate-spin' : ''}"></i>
+              ${ui.toolLoading ? 'Consultando a FOX IA...' : 'Generar Recomendación IA'}
+            </button>
+            ${ui.toolOutput ? `<div class="p-4 rounded-2xl bg-crema border border-beige text-sm whitespace-pre-wrap leading-relaxed">${escapeHtml(ui.toolOutput)}</div>` : ''}
+          </div>
+        </div>`;
+    }
+
+    async function handleToolImage(e) {
+      const f = e.target.files?.[0];
+      if (f) { ui.toolImage = await fileToBase64(f); render(); }
+    }
+
+    async function runAiTool() {
+      ui.toolLoading = true;
+      ui.toolOutput = '';
+      render();
+      try {
+        const totals = getDayTotals(ui.selectedDate);
+        const remCal = Math.max(0, state.targets.calories - Math.round(totals.calories));
+        const remProt = Math.max(0, state.targets.protein - Math.round(totals.protein));
+        let prompt = '';
+        if (ui.activeTool === 'fridge') prompt = `Ingredientes disponibles: ${ui.toolInput || 'ver imagen'}. Sugiere 3 recetas colombianas saludables y rápidas con calorías aproximadas.`;
+        else if (ui.activeTool === 'label') prompt = `Analiza esta etiqueta nutricional (${ui.toolInput || 'ver imagen'}). Explica qué destaca positivamente, qué moderar y cómo incluirlo en equilibrio.`;
+        else if (ui.activeTool === 'whatToEat') prompt = `Me quedan ${remCal} kcal y ${remProt}g proteína hoy. Objetivo: ${state.profile.goal}. Sugiere 3 opciones ricas y prácticas para comer ahora.`;
+        else prompt = `Voy a comer fuera en: ${ui.toolInput || 'corrientazo colombiano'}. Sugiere 3 opciones equilibradas sin restricciones extremas.`;
+
+        ui.toolOutput = await callGeminiAPI({
+          prompt,
+          systemInstruction: 'Eres el nutricionista de FOX FIT. Responde en español, claro, cercano y basado en evidencia.',
+          imageBase64: ui.toolImage?.base64,
+          mimeType: ui.toolImage?.mimeType
+        });
+      } catch (e) {
+        showSimpleToast(e.message || 'Error consultando IA.', 'error');
+      } finally {
+        ui.toolLoading = false;
+        render();
+      }
+    }
+
+    // =========================================================================
+    // 11. REPRODUCTOR DE MINI-VIDEO TUTORIAL BIOMECÁNICO EN <CANVAS> (60 FPS)
+    // =========================================================================
+    function stopExerciseVideo() {
+      if (videoAnimFrame) {
+        cancelAnimationFrame(videoAnimFrame);
+        videoAnimFrame = null;
+      }
+    }
+
+    function mountExerciseVideoPlayer(containerId, exercise) {
+      stopExerciseVideo();
+      const container = document.getElementById(containerId);
+      if (!container || !exercise) return;
+
+      let playing = true;
+      let speed = 1; // 1x o 0.5x
+      let phaseTime = 0;
+      let lastTs = performance.now();
+
+      container.innerHTML = `
+        <div class="rounded-2xl overflow-hidden border border-beige bg-[#223128] text-white shadow-sm">
+          <div class="relative">
+            <canvas id="${containerId}-canvas" width="360" height="200" class="w-full h-48 block"></canvas>
+            <div class="absolute top-2.5 left-3 px-2.5 py-0.5 rounded-full bg-black/45 text-[10px] font-bold uppercase tracking-wider text-salvia flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-zorro animate-pulse"></span> Mini-Video Tutorial
+            </div>
+            <div id="${containerId}-subtitle" class="absolute bottom-2 inset-x-3 px-3 py-1.5 rounded-xl bg-black/60 backdrop-blur-xs text-[11px] font-medium text-center text-crema">
+              ${escapeHtml(exercise.phases?.[0] || 'Ejecuta el movimiento con control')}
+            </div>
+          </div>
+          <div class="p-2.5 bg-[#1B2720] flex items-center gap-3">
+            <button id="${containerId}-play" class="w-8 h-8 rounded-xl bg-zorro text-white flex items-center justify-center shrink-0">
+              <i data-lucide="pause" class="w-4 h-4"></i>
+            </button>
+            <div class="flex-1 h-1.5 rounded-full bg-white/20 overflow-hidden">
+              <div id="${containerId}-bar" class="h-full bg-zorro rounded-full" style="width:0%"></div>
+            </div>
+            <button id="${containerId}-speed" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-crema shrink-0">
+              1x
+            </button>
+          </div>
+        </div>`;
+      lucide.createIcons();
+
+      const canvas = document.getElementById(`${containerId}-canvas`);
+      const ctx = canvas.getContext('2d');
+      const barEl = document.getElementById(`${containerId}-bar`);
+      const subEl = document.getElementById(`${containerId}-subtitle`);
+      const playBtn = document.getElementById(`${containerId}-play`);
+      const speedBtn = document.getElementById(`${containerId}-speed`);
+
+      playBtn.onclick = () => {
+        playing = !playing;
+        playBtn.innerHTML = `<i data-lucide="${playing ? 'pause' : 'play'}" class="w-4 h-4"></i>`;
+        lucide.createIcons();
+      };
+      speedBtn.onclick = () => {
+        speed = speed === 1 ? 0.5 : 1;
+        speedBtn.textContent = `${speed}x`;
+      };
+
+      function drawLimb(x1, y1, x2, y2, highlight = false, width = 7) {
+        ctx.strokeStyle = highlight ? '#E98243' : '#F8F5ED';
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      function drawJoint(x, y, highlight = false) {
+        ctx.fillStyle = highlight ? '#E98243' : '#A8B99A';
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawFrame(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        if (playing) phaseTime = (phaseTime + dt * speed * 0.45) % 1;
+
+        const t = (1 - Math.cos(phaseTime * Math.PI * 2)) / 2; // 0 -> 1 -> 0 suave
+        const w = canvas.width, h = canvas.height;
+
+        // Fondo estudio
+        ctx.clearRect(0, 0, w, h);
+        const grad = ctx.createLinearGradient(0, 0, 0, h);
+        grad.addColorStop(0, '#2B3E32');
+        grad.addColorStop(1, '#1E2D24');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Suelo
+        ctx.strokeStyle = '#A8B99A';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(40, 162);
+        ctx.lineTo(320, 162);
+        ctx.stroke();
+
+        const type = exercise.animType || 'squat';
+        const cx = 180;
+
+        if (type === 'squat') {
+          const hipY = 102 + t * 34;
+          const hipX = cx - t * 18;
+          const shX = hipX + 10 + t * 8;
+          const shY = hipY - 42;
+          const kneeX = cx + 18 + t * 8;
+          const kneeY = 132 + t * 6;
+          drawLimb(cx, 160, kneeX, kneeY, true, 8);
+          drawLimb(kneeX, kneeY, hipX, hipY, true, 8);
+          drawLimb(hipX, hipY, shX, shY, false, 8);
+          drawLimb(shX, shY, shX + 26 + t * 10, shY + 12 - t * 10, false, 6);
+          ctx.fillStyle = '#E98243';
+          ctx.beginPath(); ctx.arc(shX + 4, shY - 14, 10, 0, Math.PI * 2); ctx.fill();
+          drawJoint(hipX, hipY, true); drawJoint(kneeX, kneeY, true);
+        } else if (type === 'lunge') {
+          const drop = t * 28;
+          const hipY = 98 + drop;
+          const shY = hipY - 42;
+          drawLimb(cx + 34, 160, cx + 34, 128 + drop * 0.4, true, 8);
+          drawLimb(cx + 34, 128 + drop * 0.4, cx, hipY, true, 8);
+          drawLimb(cx - 38, 160, cx - 22, 134 + drop * 0.8, true, 7);
+          drawLimb(cx - 22, 134 + drop * 0.8, cx, hipY, true, 7);
+          drawLimb(cx, hipY, cx, shY, false, 8);
+          ctx.fillStyle = '#E98243';
+          ctx.beginPath(); ctx.arc(cx, shY - 14, 10, 0, Math.PI * 2); ctx.fill();
+        } else if (type === 'bridge') {
+          const lift = t * 32;
+          drawLimb(115, 155, 180, 155 - lift, true, 8);
+          drawLimb(180, 155 - lift, 222, 128 - lift * 0.2, true, 8);
+          drawLimb(222, 128 - lift * 0.2, 232, 160, false, 8);
+          ctx.fillStyle = '#E98243';
+          ctx.beginPath(); ctx.arc(100, 152, 9.5, 0, Math.PI * 2); ctx.fill();
+          drawJoint(180, 155 - lift, true);
+        } else if (type === 'plank' || type === 'climbers') {
+          const pulse = Math.sin(phaseTime * Math.PI * 4) * 2;
+          drawLimb(115, 118 + pulse, 248, 146, true, 8);
+          drawLimb(122, 122 + pulse, 122, 158, false, 6);
+          if (type === 'climbers') {
+            const kneeX = 248 - t * 65;
+            drawLimb(190, 134, kneeX, 142, true, 7);
+          } else {
+            drawLimb(248, 146, 254, 160, false, 7);
+          }
+          ctx.fillStyle = '#E98243';
+          ctx.beginPath(); ctx.arc(102, 112 + pulse, 9.5, 0, Math.PI * 2); ctx.fill();
+        } else if (type === 'pushup') {
+          const dip = t * 24;
+          drawLimb(115, 112 + dip, 252, 152, true, 8);
+          drawLimb(124, 116 + dip, 124, 160, true, 6.5);
+          ctx.fillStyle = '#E98243';
+          ctx.beginPath(); ctx.arc(102, 106 + dip, 9.5, 0, Math.PI * 2); ctx.fill();
+        } else if (type === 'row') {
+          drawLimb(150, 160, 165, 112, false, 8);
+          drawLimb(165, 112, 212, 86, true, 8);
+          const handY = 128 - t * 26;
+          drawLimb(206, 90, 192, handY, true, 6.5);
+          ctx.fillStyle = '#E98243';
+          ctx.beginPath(); ctx.arc(224, 78, 9.5, 0, Math.PI * 2); ctx.fill();
+        } else if (type === 'press' || type === 'jacks') {
+          const armAng = t * 44;
+          const legSpread = type === 'jacks' ? t * 24 : 10;
+          drawLimb(cx, 110, cx - 12 - legSpread, 160, type === 'jacks', 7.5);
+          drawLimb(cx, 110, cx + 12 + legSpread, 160, type === 'jacks', 7.5);
+          drawLimb(cx, 110, cx, 68, false, 8);
+          drawLimb(cx, 72, cx - 28, 76 - armAng, true, 6.5);
+          drawLimb(cx, 72, cx + 28, 76 - armAng, true, 6.5);
+          ctx.fillStyle = '#E98243';
+          ctx.beginPath(); ctx.arc(cx, 54, 10, 0, Math.PI * 2); ctx.fill();
+        } else if (type === 'superman') {
+          const lift = t * 18;
+          drawLimb(135, 154 - lift, 180, 156, true, 8);
+          drawLimb(180, 156, 232, 154 - lift, true, 8);
+          ctx.fillStyle = '#E98243';
+          ctx.beginPath(); ctx.arc(122, 148 - lift, 9, 0, Math.PI * 2); ctx.fill();
+        } else if (type === 'catcow') {
+          const arch = (t - 0.5) * 26;
+          drawLimb(135, 158, 135, 116, false, 6.5);
+          drawLimb(225, 158, 225, 116, false, 6.5);
+          ctx.strokeStyle = '#E98243'; ctx.lineWidth = 8; ctx.beginPath();
+          ctx.moveTo(135, 116); ctx.quadraticCurveTo(180, 116 - arch, 225, 116); ctx.stroke();
+          ctx.fillStyle = '#E98243';
+          ctx.beginPath(); ctx.arc(122, 112 + arch * 0.25, 9, 0, Math.PI * 2); ctx.fill();
+        } else {
+          // Burpee modificado
+          const down = t * 38;
+          drawLimb(cx - 10, 160, cx - 10, 114 + down * 0.5, true, 7.5);
+          drawLimb(cx - 10, 114 + down * 0.5, cx + 10, 74 + down, true, 8);
+          drawLimb(cx + 10, 74 + down, cx + 28, 52 + down * 1.4, false, 6);
+          ctx.fillStyle = '#E98243';
+          ctx.beginPath(); ctx.arc(cx + 12, 60 + down, 9.5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        if (barEl) barEl.style.width = `${Math.round(phaseTime * 100)}%`;
+        if (subEl && exercise.phases?.length >= 2) {
+          subEl.textContent = phaseTime < 0.5 ? exercise.phases[0] : exercise.phases[1];
+        }
+
+        videoAnimFrame = requestAnimationFrame(drawFrame);
+      }
+
+      videoAnimFrame = requestAnimationFrame(drawFrame);
+    }
+
+    // =========================================================================
+    // 12. MÓDULO ENTRENAMIENTO ("FOX TRAINER") CON MINI-VIDEOS TUTORIALES
+    // =========================================================================
+    function renderTrainer() {
+      const filteredEx = ui.trainerCategory === 'Todas'
+        ? EXERCISE_LIBRARY
+        : EXERCISE_LIBRARY.filter((e) => e.category === ui.trainerCategory);
+
+      return `
+        <div class="space-y-4">
+          <div>
+            <h2 class="font-poppins text-2xl font-bold text-forest">FOX TRAINER</h2>
+            <p class="text-xs text-charcoal/65">Rutinas personalizadas y mini-videos tutoriales de técnica</p>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 p-1.5 bg-white rounded-2xl border border-beige">
+            ${[
+              { id: 'plan', label: 'Mi Plan' },
+              { id: 'library', label: 'Videos' },
+              { id: 'generator', label: 'Crear IA' },
+              { id: 'history', label: 'Historial' }
+            ].map((t) => `
+              <button onclick="ui.trainerSubTab='${t.id}'; render();" class="py-2 rounded-xl text-xs font-semibold ${ui.trainerSubTab === t.id ? 'bg-forest text-white' : 'text-charcoal/70 hover:bg-crema'}">${t.label}</button>
+            `).join('')}
+          </div>
+
+          ${ui.trainerSubTab === 'plan' ? `
+            <div class="space-y-3">
+              ${Object.entries(state.weeklyWorkouts || DEFAULT_WEEKLY_WORKOUTS).map(([day, plan]) => {
+                const isToday = day === getDayNameEs(ui.selectedDate);
+                return `
+                  <div class="p-4 rounded-3xl border flex items-center justify-between gap-3 ${isToday ? 'bg-forest text-white border-forest' : 'bg-white border-beige'}">
+                    <div>
+                      <span class="text-[10px] font-bold uppercase ${isToday ? 'text-salvia' : 'text-zorro'}">${day} ${isToday ? '· ACTIVO' : ''}</span>
+                      <h4 class="font-poppins font-bold text-sm mt-0.5">${escapeHtml(plan.title)}</h4>
+                      <p class="text-xs ${isToday ? 'text-white/75' : 'text-charcoal/60'}">${plan.duration} min · ${escapeHtml(plan.mode)}</p>
+                    </div>
+                    <button onclick="startDayWorkout('${day}')" class="px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-1.5 shrink-0 ${isToday ? 'bg-zorro text-white' : 'bg-crema text-forest border border-beige'}">
+                      <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> Iniciar
+                    </button>
+                  </div>`;
+              }).join('')}
+            </div>
+          ` : ui.trainerSubTab === 'library' ? `
+            <div class="space-y-4">
+              <div class="flex gap-1.5 overflow-x-auto pb-1">
+                ${EXERCISE_CATEGORIES.map((c) => `
+                  <button onclick="ui.trainerCategory='${c}'; render();" class="px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 border ${ui.trainerCategory === c ? 'bg-forest text-white border-forest' : 'bg-white border-beige'}">${c}</button>
+                `).join('')}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${filteredEx.map((ex) => `
+                  <div class="bg-white p-4 rounded-3xl border border-beige space-y-2.5 flex flex-col justify-between">
+                    <div>
+                      <div class="flex justify-between items-start gap-2">
+                        <div>
+                          <span class="text-[10px] font-bold uppercase text-zorro">${ex.category} · ${ex.difficulty}</span>
+                          <h4 class="font-poppins font-bold text-sm text-forest">${ex.name}</h4>
+                        </div>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-crema text-forest shrink-0">${ex.sets}x${ex.reps}</span>
+                      </div>
+                      <p class="text-xs text-charcoal/70 mt-1">${ex.description}</p>
+                    </div>
+                    <button onclick="openExerciseVideoModal('${ex.id}')" class="w-full py-2.5 rounded-xl bg-forest hover:bg-zorro text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                      <i data-lucide="play-circle" class="w-4 h-4"></i> Ver Mini-Video Tutorial
+                    </button>
+                  </div>`).join('')}
+              </div>
+            </div>
+          ` : ui.trainerSubTab === 'generator' ? `
+            <div class="bg-white p-5 rounded-3xl border border-beige space-y-4">
+              <h3 class="font-poppins font-bold text-base text-forest">Generador de Rutinas IA</h3>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="text-xs font-semibold text-forest block mb-1">Objetivo</label>
+                  <select onchange="ui.genGoal=this.value" class="w-full px-3 py-2.5 rounded-xl bg-crema border border-beige text-xs">
+                    ${['Pérdida de grasa', 'Tonificación', 'Fortalecimiento', 'Desarrollo muscular', 'Cardio', 'Movilidad'].map((g) => `<option ${ui.genGoal === g ? 'selected' : ''}>${g}</option>`).join('')}
+                  </select>
+                </div>
+                <div><label class="text-xs font-semibold text-forest block mb-1">Duración</label>
+                  <select onchange="ui.genDuration=Number(this.value)" class="w-full px-3 py-2.5 rounded-xl bg-crema border border-beige text-xs">
+                    ${[10, 15, 20, 30, 45, 60].map((m) => `<option value="${m}" ${ui.genDuration === m ? 'selected' : ''}>${m} minutos</option>`).join('')}
+                  </select>
+                </div>
+                <div><label class="text-xs font-semibold text-forest block mb-1">Modalidad</label>
+                  <select onchange="ui.genMode=this.value" class="w-full px-3 py-2.5 rounded-xl bg-crema border border-beige text-xs">
+                    ${['Casa sin equipos', 'Casa con mancuernas', 'Bandas elásticas', 'Gimnasio', 'Aire libre'].map((m) => `<option ${ui.genMode === m ? 'selected' : ''}>${m}</option>`).join('')}
+                  </select>
+                </div>
+                <div><label class="text-xs font-semibold text-forest block mb-1">Enfoque</label>
+                  <select onchange="ui.genFocus=this.value" class="w-full px-3 py-2.5 rounded-xl bg-crema border border-beige text-xs">
+                    ${EXERCISE_CATEGORIES.filter((c) => c !== 'Todas').map((c) => `<option ${ui.genFocus === c ? 'selected' : ''}>${c}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <button onclick="generateRoutineAI()" ${ui.genLoading ? 'disabled' : ''} class="w-full py-3 rounded-2xl bg-forest text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50">
+                <i data-lucide="${ui.genLoading ? 'refresh-cw' : 'sparkles'}" class="w-4 h-4 ${ui.genLoading ? 'animate-spin' : 'text-zorro'}"></i>
+                ${ui.genLoading ? 'Diseñando rutina...' : 'Generar Rutina con IA'}
+              </button>
+              ${ui.generatedRoutine ? `
+                <div class="p-4 rounded-2xl bg-crema border border-beige space-y-3">
+                  <div class="flex justify-between font-poppins font-bold text-sm text-forest">
+                    <span>${escapeHtml(ui.generatedRoutine.title)}</span>
+                    <span class="text-zorro">${ui.generatedRoutine.duration} min</span>
+                  </div>
+                  ${ui.generatedRoutine.exercises.map((ex, i) => `
+                    <div class="p-2.5 rounded-xl bg-white border border-beige text-xs flex justify-between">
+                      <span class="font-semibold text-forest">${i + 1}. ${escapeHtml(ex.name)}</span>
+                      <span class="text-charcoal/70">${ex.sets}x${escapeHtml(ex.reps)}</span>
+                    </div>`).join('')}
+                  <button onclick="startGeneratedWorkout()" class="w-full py-3 rounded-xl bg-zorro text-white font-bold text-xs">▶ Empezar esta Rutina en Vivo</button>
+                </div>` : ''}
+            </div>
+          ` : `
+            <div class="space-y-3">
+              ${(state.workoutHistory || []).length === 0 ? `
+                <div class="bg-white p-8 rounded-3xl border border-beige text-center">
+                  <p class="font-poppins font-bold text-sm text-forest">Aún no hay entrenamientos completados</p>
+                  <p class="text-xs text-charcoal/60 mt-1">Inicia una rutina para registrar tu primera sesión.</p>
+                </div>
+              ` : state.workoutHistory.map((h) => `
+                <div class="bg-white p-4 rounded-3xl border border-beige flex items-center justify-between">
+                  <div>
+                    <p class="text-[11px] text-zorro font-semibold">${h.date}</p>
+                    <h4 class="font-poppins font-bold text-sm text-forest">${escapeHtml(h.title)}</h4>
+                    <p class="text-xs text-charcoal/65">${h.durationMin} min · ${h.exercisesCompleted} ejercicios · ~${h.estimatedCalories} kcal</p>
+                  </div>
+                  <i data-lucide="check-circle-2" class="w-6 h-6 text-salvia"></i>
+                </div>`).join('')}
+            </div>`}
+        </div>`;
+    }
+
+    function openExerciseVideoModal(exId) {
+      const ex = EXERCISE_LIBRARY.find((e) => e.id === exId);
+      if (!ex) return;
+      const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(`como hacer ${ex.name} tecnica correcta`)}`;
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto space-y-3.5 border border-beige shadow-xl">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-zorro">${ex.category} · ${ex.difficulty}</span>
+                <h3 class="font-poppins font-bold text-base text-forest">${escapeHtml(ex.name)}</h3>
+              </div>
+              <button onclick="closeModal()" class="p-1.5 rounded-xl bg-crema"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+
+            <div id="ex-modal-video"></div>
+
+            <a href="${ytUrl}" target="_blank" rel="noopener noreferrer"
+              class="w-full py-2 px-3 rounded-xl bg-crema hover:bg-beige border border-beige text-xs font-semibold text-forest flex items-center justify-center gap-2 transition">
+              <i data-lucide="youtube" class="w-4 h-4 text-red-600"></i> Ver video tutorial en YouTube
+            </a>
+
+            <div class="space-y-2 text-xs text-charcoal/85">
+              <p><strong class="text-forest">Músculos:</strong> ${escapeHtml(ex.muscles)}</p>
+              <p><strong class="text-forest">Técnica correcta:</strong> ${escapeHtml(ex.technique)}</p>
+              <p><strong class="text-zorro">Errores frecuentes:</strong> ${escapeHtml(ex.errors)}</p>
+              <p class="p-2.5 rounded-xl bg-crema border border-beige"><strong class="text-forest">Alternativas:</strong> ${escapeHtml(ex.alternatives)}</p>
+            </div>
+          </div>
+        </div>`;
+      lucide.createIcons();
+      mountExerciseVideoPlayer('ex-modal-video', ex);
+    }
+
+    async function generateRoutineAI() {
+      ui.genLoading = true;
+      render();
+      try {
+        const raw = await callGeminiAPI({
+          prompt: `Diseña una rutina segura de ${ui.genDuration} min. Objetivo: ${ui.genGoal}. Modalidad: ${ui.genMode}. Enfoque: ${ui.genFocus}. Experiencia: ${state.profile.experience}. Limitaciones: ${state.profile.limitations || 'ninguna'}. Incluye calentamiento, rutina principal y vuelta a la calma.`,
+          systemInstruction: 'Eres FOX TRAINER, entrenador personal certificado.',
+          jsonSchema: {
+            type: 'OBJECT',
+            properties: {
+              title: { type: 'STRING' }, duration: { type: 'NUMBER' },
+              exercises: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: { name: { type: 'STRING' }, sets: { type: 'NUMBER' }, reps: { type: 'STRING' }, restSec: { type: 'NUMBER' }, durationSec: { type: 'NUMBER' }, muscles: { type: 'STRING' } }
+                }
+              }
+            }
+          }
+        });
+        const parsed = JSON.parse(raw);
+        parsed.exercises = (parsed.exercises || []).map((ex, i) => ({
+          ...ex,
+          animType: i === 0 ? 'catcow' : i % 2 === 0 ? 'squat' : 'plank',
+          phases: ['Fase 1: Controla el movimiento y la respiración', 'Fase 2: Mantén postura alineada']
+        }));
+        ui.generatedRoutine = parsed;
+        showSimpleToast('¡Rutina personalizada lista!');
+      } catch (e) {
+        showSimpleToast(e.message || 'Error generando rutina.', 'error');
+      } finally {
+        ui.genLoading = false;
+        render();
+      }
+    }
+
+    function startDayWorkout(day) {
+      const plan = state.weeklyWorkouts?.[day] || DEFAULT_WEEKLY_WORKOUTS.Lunes;
+      const exercises = (plan.exerciseIds || ['ex12', 'ex1', 'ex4', 'ex12']).map((id) => EXERCISE_LIBRARY.find((e) => e.id === id)).filter(Boolean);
+      openLiveWorkout({ title: plan.title, exercises });
+    }
+
+    function startGeneratedWorkout() {
+      if (ui.generatedRoutine) openLiveWorkout(ui.generatedRoutine);
+    }
+
+    // =========================================================================
+    // 13. MODO ENTRENAMIENTO EN VIVO (CON MINI-VIDEO GRANDE + CELEBRACIÓN FOX)
+    // =========================================================================
+    function openLiveWorkout(workout) {
+      let idx = 0, isRest = false, paused = false, elapsed = 0;
+      const exs = workout.exercises || [];
+      let secLeft = exs[0]?.durationSec || 40;
+
+      function renderLive() {
+        const cur = exs[idx] || exs[0];
+        const pct = Math.round(((idx + 1) / Math.max(1, exs.length)) * 100);
+        document.getElementById('modal-root').innerHTML = `
+          <div class="fixed inset-0 z-50 bg-crema flex flex-col justify-between p-4 sm:p-6 max-w-xl mx-auto overflow-y-auto">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase px-3 py-1 rounded-full bg-forest text-white">${isRest ? 'Descanso Activo' : 'Entrenamiento en Vivo'}</span>
+                <button onclick="closeLiveWorkout()" class="p-2 rounded-xl bg-white border border-beige"><i data-lucide="x" class="w-5 h-5"></i></button>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-beige overflow-hidden"><div class="h-full bg-zorro transition-all" style="width:${pct}%"></div></div>
+            </div>
+
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-beige text-center space-y-3 shadow-sm my-3">
+              ${!isRest ? `<div id="live-ex-video"></div>` : `<div class="py-6 flex justify-center">${renderFoxSvg({ mood: 'hydrate', size: 'md' })}</div>`}
+              <div>
+                <p class="text-xs font-semibold text-zorro">Ejercicio ${idx + 1} de ${exs.length}</p>
+                <h2 class="font-poppins text-xl font-bold text-forest">${isRest ? 'Respira y prepárate' : escapeHtml(cur?.name)}</h2>
+                ${!isRest ? `<p class="text-xs text-charcoal/70 mt-0.5">${cur?.sets || 3} series · ${escapeHtml(cur?.reps || '12')} · ${escapeHtml(cur?.muscles || '')}</p>` : ''}
+              </div>
+              <div id="live-timer" class="font-poppins text-4xl font-bold text-forest">00:${String(secLeft).padStart(2, '0')}</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <button id="live-pause-btn" class="py-3.5 rounded-2xl bg-white border border-beige font-bold text-xs text-forest">${paused ? 'Reanudar' : 'Pausar'}</button>
+              <button id="live-next-btn" class="py-3.5 rounded-2xl bg-forest text-white font-bold text-xs">Siguiente →</button>
+              <button id="live-finish-btn" class="py-3.5 rounded-2xl bg-zorro text-white font-bold text-xs">Finalizar</button>
+            </div>
+          </div>`;
+        lucide.createIcons();
+        if (!isRest && cur) mountExerciseVideoPlayer('live-ex-video', cur);
+
+        document.getElementById('live-pause-btn').onclick = () => { paused = !paused; renderLive(); };
+        document.getElementById('live-next-btn').onclick = () => {
+          if (idx < exs.length - 1) { idx++; isRest = false; secLeft = exs[idx]?.durationSec || 40; renderLive(); }
+          else finishLive();
+        };
+        document.getElementById('live-finish-btn').onclick = finishLive;
+      }
+
+      function finishLive() {
+        clearInterval(liveWorkoutInterval);
+        stopExerciseVideo();
+        const durationMin = Math.max(5, Math.round(elapsed / 60));
+        const estCal = Math.round(durationMin * 6.5);
+        state.workoutHistory = [{ id: `wh_${Date.now()}`, date: ui.selectedDate, title: workout.title, durationMin, exercisesCompleted: exs.length, estimatedCalories: estCal }, ...(state.workoutHistory || [])];
+        const log = getDayLog(ui.selectedDate);
+        log.activityMin = (log.activityMin || 0) + durationMin;
+        log.workoutsDone = (log.workoutsDone || 0) + 1;
+        saveState();
+        closeModal();
+        triggerFoxHabitReaction('victory', `¡Modo atleta activado! Completaste ${workout.title} (${durationMin} min).`, 40);
+      }
+
+      clearInterval(liveWorkoutInterval);
+      liveWorkoutInterval = setInterval(() => {
+        if (paused) return;
+        elapsed++;
+        secLeft--;
+        if (secLeft <= 0) {
+          if (!isRest && idx < exs.length - 1) { isRest = true; secLeft = exs[idx]?.restSec || 20; renderLive(); }
+          else if (isRest) { isRest = false; idx++; secLeft = exs[idx]?.durationSec || 40; renderLive(); }
+          else finishLive();
+        } else {
+          const el = document.getElementById('live-timer');
+          if (el) el.textContent = `00:${String(secLeft).padStart(2, '0')}`;
+        }
+      }, 1000);
+      renderLive();
+    }
+
+    function closeLiveWorkout() {
+      clearInterval(liveWorkoutInterval);
+      stopExerciseVideo();
+      closeModal();
+    }
+
+    // =========================================================================
+    // 14. MÓDULO PROGRESO Y BIENESTAR
+    // =========================================================================
+    function renderProgress() {
+      const log = getDayLog(ui.selectedDate);
+      return `
+        <div class="space-y-5">
+          <div>
+            <h2 class="font-poppins text-2xl font-bold text-forest">Progreso y Bienestar</h2>
+            <p class="text-xs text-charcoal/65">Evolución real, sin presiones ni juicios</p>
+          </div>
+
+          <section class="bg-white p-5 rounded-3xl border border-beige space-y-3">
+            <div class="flex justify-between items-center">
+              <div><h3 class="font-poppins font-bold text-base text-forest">Tendencia de Peso</h3><p class="text-[11px] text-charcoal/60">Las fluctuaciones diarias son naturales.</p></div>
+              <span class="text-sm font-bold text-zorro">${state.profile.weight} kg</span>
+            </div>
+            <div class="h-48"><canvas id="weightChart"></canvas></div>
+            <div class="flex gap-2">
+              <input id="new-weight-input" type="number" step="0.1" value="${state.profile.weight}" class="flex-1 px-3.5 py-2.5 rounded-xl bg-crema border border-beige text-sm" />
+              <button onclick="logWeight()" class="px-4 py-2.5 rounded-xl bg-forest text-white text-xs font-bold">Registrar</button>
+            </div>
+          </section>
+
+          <section class="bg-white p-5 rounded-3xl border border-beige space-y-3">
+            <h3 class="font-poppins font-bold text-base text-forest">Calorías por Día Registrado</h3>
+            <div class="h-48"><canvas id="nutritionChart"></canvas></div>
+          </section>
+
+          <section class="bg-white p-5 rounded-3xl border border-beige space-y-3">
+            <h3 class="font-poppins font-bold text-base text-forest">Bienestar (${escapeHtml(formatHumanDate(ui.selectedDate))})</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-forest block mb-1">Pasos</label><input id="steps-input" type="number" value="${log.steps || 0}" class="w-full px-3 py-2.5 rounded-xl bg-crema border border-beige text-sm" /></div>
+              <div><label class="text-xs font-semibold text-forest block mb-1">Horas de sueño</label><input id="sleep-input" type="number" step="0.5" value="${log.sleepHours || 7}" class="w-full px-3 py-2.5 rounded-xl bg-crema border border-beige text-sm" /></div>
+            </div>
+            <button onclick="logWellness()" class="w-full py-2.5 rounded-xl bg-forest text-white text-xs font-bold">Guardar Bienestar</button>
+          </section>
+
+          <section class="bg-white p-5 rounded-3xl border border-beige space-y-3">
+            <h3 class="font-poppins font-bold text-base text-forest">Medallas de Constancia</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              ${BADGES_LIST.map((b) => {
+                const ok = b.check(state);
+                return `<div class="p-3 rounded-2xl border text-center ${ok ? 'bg-crema border-salvia' : 'bg-gray-50 border-beige opacity-50'}"><div class="text-2xl mb-1">${b.icon}</div><p class="text-xs font-bold text-forest">${b.name}</p><p class="text-[10px] text-charcoal/65">${b.desc}</p></div>`;
+              }).join('')}
+            </div>
+          </section>
+
+          <section class="bg-forest text-white p-5 rounded-3xl space-y-3">
+            <h3 class="font-poppins font-bold text-base">Resumen Semanal Inteligente</h3>
+            <button onclick="generateWeeklyReport()" ${ui.weeklyReportLoading ? 'disabled' : ''} class="w-full py-3 rounded-2xl bg-zorro text-white font-bold text-xs flex items-center justify-center gap-2 disabled:opacity-50">
+              <i data-lucide="${ui.weeklyReportLoading ? 'refresh-cw' : 'sparkles'}" class="w-4 h-4 ${ui.weeklyReportLoading ? 'animate-spin' : ''}"></i>
+              ${ui.weeklyReportLoading ? 'Analizando tu semana...' : 'Generar Reporte Semanal IA'}
+            </button>
+            ${ui.weeklyReport ? `<div class="p-4 rounded-2xl bg-white/10 text-xs leading-relaxed whitespace-pre-wrap">${escapeHtml(ui.weeklyReport)}</div>` : ''}
+          </section>
+        </div>`;
+    }
+
+    function initProgressCharts() {
+      if (charts.weight) charts.weight.destroy();
+      if (charts.nutrition) charts.nutrition.destroy();
+      const wCtx = document.getElementById('weightChart');
+      const nCtx = document.getElementById('nutritionChart');
+      if (wCtx) {
+        charts.weight = new Chart(wCtx, {
+          type: 'line',
+          data: {
+            labels: (state.weightHistory || []).map((w) => w.date.slice(5)),
+            datasets: [{ label: 'Peso (kg)', data: (state.weightHistory || []).map((w) => w.weight), borderColor: '#344C3D', backgroundColor: 'rgba(168,185,154,0.35)', fill: true, tension: 0.35 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      }
+      if (nCtx) {
+        const dates = Object.keys(state.dailyLogs || {}).sort().slice(-7);
+        charts.nutrition = new Chart(nCtx, {
+          type: 'bar',
+          data: {
+            labels: dates.map((d) => d.slice(5)),
+            datasets: [{ label: 'Calorías', data: dates.map((d) => Math.round(getDayTotals(d).calories)), backgroundColor: '#344C3D', borderRadius: 8 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+      }
+    }
+
+    function logWeight() {
+      const w = Number(document.getElementById('new-weight-input').value);
+      if (!w || w < 30 || w > 250) return showSimpleToast('Ingresa un peso válido.', 'error');
+      state.profile.weight = w;
+      state.weightHistory = [...(state.weightHistory || []).filter((x) => x.date !== ui.selectedDate), { date: ui.selectedDate, weight: w }].sort((a, b) => a.date.localeCompare(b.date));
+      saveState();
+      triggerFoxHabitReaction('happy', 'Peso actualizado. Recuerda que lo importante es la tendencia y tus hábitos.', 10);
+    }
+
+    function logWellness() {
+      const log = getDayLog(ui.selectedDate);
+      log.steps = Number(document.getElementById('steps-input').value) || 0;
+      log.sleepHours = Number(document.getElementById('sleep-input').value) || 0;
+      saveState();
+      triggerFoxHabitReaction('happy', '¡Indicadores de bienestar guardados!', 10);
+    }
+
+    async function generateWeeklyReport() {
+      ui.weeklyReportLoading = true;
+      render();
+      try {
+        const totals = getDayTotals(ui.selectedDate);
+        ui.weeklyReport = await callGeminiAPI({
+          prompt: `Genera un resumen semanal motivador para ${state.profile.name}. Objetivo: ${state.profile.goal}. Día activo: ${Math.round(totals.calories)}/${state.targets.calories} kcal. Entrenamientos: ${(state.workoutHistory || []).length}. Racha: ${state.gamification.streak} días. Da 2 recomendaciones prácticas.`,
+          systemInstruction: 'Eres el coach integral de FOX FIT. Tono cálido y basado en evidencia.'
+        });
+      } catch (e) {
+        showSimpleToast(e.message || 'Error generando reporte.', 'error');
+      } finally {
+        ui.weeklyReportLoading = false;
+        render();
+      }
+    }
+
+    // =========================================================================
+    // 15. PERFIL, CONFIGURACIÓN DE IA, RESPALDO Y MODALES
+    // =========================================================================
+    function renderProfile() {
+      const p = state.profile;
+      return `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="font-poppins text-2xl font-bold text-forest">Mi Perfil</h2>
+              <p class="text-xs text-charcoal/65">Tus metas, tu compañero FOX y respaldo local</p>
+            </div>
+            <button onclick="openFoxStudio()" class="px-3.5 py-2 rounded-xl bg-zorro text-white text-xs font-bold">Estudio FOX</button>
+          </div>
+
+          <section class="bg-white p-5 rounded-3xl border border-beige space-y-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-salvia/25 text-forest flex items-center justify-center shrink-0">
+                  <i data-lucide="shield-check" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="font-poppins font-bold text-sm text-forest">Estado de IA</h3>
+                  <p class="text-xs text-forest/80 font-medium flex items-center gap-1.5 mt-0.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                    IA de FOX activa (conectada al servidor seguro)
+                  </p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-crema border border-beige text-[11px] font-bold text-forest">Auto</span>
+            </div>
+
+            <details class="group pt-1">
+              <summary class="text-xs font-semibold text-charcoal/65 cursor-pointer hover:text-forest select-none list-none flex items-center justify-between py-2 border-t border-crema">
+                <span>Configuración avanzada (solo uso local sin Netlify)</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 transition-transform group-open:rotate-180"></i>
+              </summary>
+              <div class="pt-2 space-y-2">
+                <p class="text-[11px] text-charcoal/65">Solo necesario si abres este archivo HTML localmente sin servidor Netlify.</p>
+                <div class="flex gap-2">
+                  <input id="gemini-key-input" type="password" value="${escapeHtml(state.geminiApiKey || '')}" placeholder="Clave de respaldo opcional (AIzaSy...)" class="flex-1 px-3.5 py-2 rounded-xl bg-crema border border-beige text-xs" />
+                  <button onclick="saveGeminiKey()" class="px-4 py-2 rounded-xl bg-forest text-white text-xs font-bold">Guardar</button>
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <!-- Ícono de la App (Zorrito FOX) -->
+          <section class="bg-white p-5 rounded-3xl border border-beige flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5">
+              ${generatedAppIconUrl
+                ? `<img src="${generatedAppIconUrl}" alt="Ícono FOX FIT" class="w-14 h-14 rounded-2xl border border-beige shadow-sm shrink-0" />`
+                : `<div class="w-14 h-14 rounded-2xl bg-forest text-white flex items-center justify-center font-poppins font-bold shrink-0">F</div>`
+              }
+              <div>
+                <h3 class="font-poppins font-bold text-sm text-forest">Ícono de la App (Zorrito FOX)</h3>
+                <p class="text-[11px] text-charcoal/65 mt-0.5">Activo automáticamente en iPhone y Android (512×512 PNG).</p>
+              </div>
+            </div>
+            <button onclick="downloadAppIconPng()" class="px-3.5 py-2 rounded-xl bg-crema hover:bg-beige border border-beige text-xs font-bold text-forest flex items-center gap-1.5 shrink-0 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-zorro"></i> Descargar icon.png
+            </button>
+          </section>
+
+          <section class="bg-white p-5 rounded-3xl border border-beige space-y-3">
+            <h3 class="font-poppins font-bold text-base text-forest">Datos y Metas</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="text-xs font-semibold text-forest block mb-1">Nombre</label><input id="pf-name" value="${escapeHtml(p.name)}" class="w-full px-3.5 py-2.5 rounded-xl bg-crema border border-beige text-sm" /></div>
+              <div><label class="text-xs font-semibold text-forest block mb-1">Objetivo</label>
+                <select id="pf-goal" class="w-full px-3.5 py-2.5 rounded-xl bg-crema border border-beige text-sm">
+                  ${['Perder peso', 'Mejorar composición corporal', 'Ganar fuerza', 'Tonificar', 'Mejorar resistencia', 'Mantener peso', 'Mejorar hábitos'].map((g) => `<option ${p.goal === g ? 'selected' : ''}>${g}</option>`).join('')}
+                </select>
+              </div>
+              <div><label class="text-xs font-semibold text-forest block mb-1">Estatura (cm)</label><input id="pf-height" type="number" value="${p.height}" class="w-full px-3.5 py-2.5 rounded-xl bg-crema border border-beige text-sm" /></div>
+              <div><label class="text-xs font-semibold text-forest block mb-1">Peso objetivo (kg)</label><input id="pf-target" type="number" value="${p.targetWeight || p.weight}" class="w-full px-3.5 py-2.5 rounded-xl bg-crema border border-beige text-sm" /></div>
+            </div>
+            <button onclick="saveProfile()" class="w-full py-3 rounded-2xl bg-forest text-white font-bold text-sm">Guardar y Recalcular Metas</button>
+          </section>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button onclick="exportBackupJson()" class="py-3 rounded-2xl bg-white border border-beige text-xs font-bold text-forest flex items-center justify-center gap-2 hover:bg-crema">
+              <i data-lucide="download" class="w-4 h-4"></i> Exportar respaldo (JSON)
+            </button>
+            <button onclick="confirmResetModal()" class="py-3 rounded-2xl bg-white border border-red-200 text-xs font-bold text-red-700 flex items-center justify-center gap-2 hover:bg-red-50">
+              <i data-lucide="trash-2" class="w-4 h-4"></i> Reiniciar datos
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function saveGeminiKey() {
+      state.geminiApiKey = document.getElementById('gemini-key-input').value.trim();
+      saveState();
+      showSimpleToast('Clave de respaldo guardada');
+    }
+
+    function saveProfile() {
+      state.profile.name = document.getElementById('pf-name').value.trim() || state.profile.name;
+      state.profile.goal = document.getElementById('pf-goal').value;
+      state.profile.height = Number(document.getElementById('pf-height').value) || state.profile.height;
+      state.profile.targetWeight = Number(document.getElementById('pf-target').value) || state.profile.targetWeight;
+      state.targets = calculateTargets(state.profile);
+      saveState();
+      showSimpleToast('Perfil y metas actualizadas');
+      render();
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `fox-fit-respaldo-${getTodayKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showSimpleToast('Respaldo JSON descargado');
+    }
+
+    function confirmResetModal() {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-beige space-y-4 text-center">
+            <h3 class="font-poppins font-bold text-lg text-forest">¿Reiniciar todos los datos?</h3>
+            <p class="text-xs text-charcoal/70">Se borrará tu historial local y volverás a la pantalla inicial.</p>
+            <div class="flex gap-2">
+              <button onclick="closeModal()" class="flex-1 py-2.5 rounded-xl bg-crema border border-beige text-xs font-bold">Cancelar</button>
+              <button onclick="executeReset()" class="flex-1 py-2.5 rounded-xl bg-red-600 text-white text-xs font-bold">Sí, reiniciar</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function executeReset() {
+      const key = state.geminiApiKey || '';
+      state = { onboarded: false, geminiApiKey: key };
+      saveState();
+      ui.onboardingStep = 1;
+      closeModal();
+      render();
+    }
+
+    function openFoxStudio() {
+      let draft = { ...state.fox };
+      const lvl = getFoxLevel(state.gamification.xp).level;
+
+      function draw() {
+        document.getElementById('modal-root').innerHTML = `
+          <div class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="bg-white rounded-3xl max-w-md w-full p-5 max-h-[90vh] overflow-y-auto space-y-4 border border-beige">
+              <div class="flex items-center justify-between">
+                <h3 class="font-poppins font-bold text-lg text-forest">Estudio de ${escapeHtml(draft.name)}</h3>
+                <button onclick="closeModal()" class="p-1.5 rounded-xl bg-crema"><i data-lucide="x" class="w-5 h-5"></i></button>
+              </div>
+              <div class="flex justify-center">${renderFoxSvg({ fox: draft, size: 'lg' })}</div>
+              <div>
+                <label class="text-xs font-semibold text-forest block mb-1">Nombre</label>
+                <input id="fox-name-inp" value="${escapeHtml(draft.name)}" class="w-full px-3.5 py-2 rounded-xl bg-crema border border-beige text-sm font-semibold" />
+              </div>
+              <div>
+                <p class="text-xs font-bold text-forest mb-1.5">Ropa Fitness</p>
+                <div class="grid grid-cols-2 gap-2">
+                  ${FOX_OUTFITS.map((o) => `<button data-outfit="${o.id}" ${lvl < o.minLevel ? 'disabled' : ''} class="p-2 rounded-xl text-xs font-semibold border ${draft.outfitId === o.id ? 'bg-forest text-white border-forest' : 'bg-crema border-beige'} ${lvl < o.minLevel ? 'opacity-45' : ''}">${o.name}</button>`).join('')}
+                </div>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-forest mb-1.5">Accesorios</p>
+                <div class="grid grid-cols-2 gap-2">
+                  ${FOX_ACCESSORIES.map((a) => `<button data-acc="${a.id}" ${lvl < a.minLevel ? 'disabled' : ''} class="p-2 rounded-xl text-xs font-semibold border ${draft.accessoryId === a.id ? 'bg-zorro text-white border-zorro' : 'bg-crema border-beige'} ${lvl < a.minLevel ? 'opacity-45' : ''}">${a.name}</button>`).join('')}
+                </div>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-forest mb-1.5">Escenario</p>
+                <div class="grid grid-cols-2 gap-2">
+                  ${FOX_SCENES.map((s) => `<button data-scene="${s.id}" ${lvl < s.minLevel ? 'disabled' : ''} class="p-2 rounded-xl text-xs font-semibold border ${draft.sceneId === s.id ? 'bg-forest text-white border-forest' : 'bg-crema border-beige'} ${lvl < s.minLevel ? 'opacity-45' : ''}">${s.name}</button>`).join('')}
+                </div>
+              </div>
+              <button id="save-fox-btn" class="w-full py-3 rounded-2xl bg-forest text-white font-bold text-sm">Guardar Estilo</button>
+            </div>
+          </div>`;
+        lucide.createIcons();
+        document.getElementById('fox-name-inp').oninput = (e) => { draft.name = e.target.value; };
+        document.querySelectorAll('[data-outfit]').forEach((b) => (b.onclick = () => { draft.outfitId = b.dataset.outfit; draw(); }));
+        document.querySelectorAll('[data-acc]').forEach((b) => (b.onclick = () => { draft.accessoryId = b.dataset.acc; draw(); }));
+        document.querySelectorAll('[data-scene]').forEach((b) => (b.onclick = () => { draft.sceneId = b.dataset.scene; draw(); }));
+        document.getElementById('save-fox-btn').onclick = () => {
+          state.fox = { ...draft, name: draft.name.trim() || 'FOX' };
+          saveState();
+          closeModal();
+          triggerFoxHabitReaction('victory', `¡${state.fox.name} estrenó nuevo estilo!`);
+        };
+      }
+      draw();
+    }
+
+    function openChatModal() {
+      if (ui.chatMessages.length === 0) {
+        const totals = getDayTotals(ui.selectedDate);
+        ui.chatMessages.push({
+          role: 'model',
+          text: `¡Hola ${state.profile.name}! Soy ${state.fox.name}. En ${formatHumanDate(ui.selectedDate)} llevas ${Math.round(totals.calories)}/${state.targets.calories} kcal. ¿En qué te ayudo hoy?`
+        });
+      }
+      drawChat();
+    }
+
+    function drawChat() {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+          <div class="bg-crema w-full sm:max-w-lg h-[82vh] sm:h-[600px] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden border border-beige shadow-xl">
+            <div class="bg-forest text-white p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                ${renderFoxSvg({ size: 'sm', compact: true })}
+                <div>
+                  <h3 class="font-poppins font-bold text-sm">Asistente ${escapeHtml(state.fox.name)}</h3>
+                  <p class="text-[11px] text-salvia">Nutrición y fitness basado en evidencia</p>
+                </div>
+              </div>
+              <button onclick="closeModal()" class="p-2 rounded-xl bg-white/10"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="chat-body" class="flex-1 overflow-y-auto p-4 space-y-3">
+              ${ui.chatMessages.map((m) => `
+                <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                  <div class="max-w-[85%] px-4 py-3 rounded-2xl text-sm whitespace-pre-wrap ${m.role === 'user' ? 'bg-forest text-white' : 'bg-white border border-beige text-charcoal'}">${escapeHtml(m.text)}</div>
+                </div>`).join('')}
+              ${ui.chatSending ? `<div class="text-xs text-forest/70">${escapeHtml(state.fox.name)} está pensando...</div>` : ''}
+            </div>
+            <div class="p-3 bg-white border-t border-beige flex gap-2">
+              <input id="chat-input" onkeydown="if(event.key==='Enter') sendChatMsg()" placeholder="Pregunta por recetas, macros o ejercicios..." class="flex-1 px-4 py-2.5 rounded-2xl bg-crema border border-beige text-sm focus:outline-none" />
+              <button onclick="sendChatMsg()" class="px-4 py-2.5 rounded-2xl bg-zorro text-white"><i data-lucide="send" class="w-4 h-4"></i></button>
+            </div>
+          </div>
+        </div>`;
+      lucide.createIcons();
+      const body = document.getElementById('chat-body');
+      if (body) body.scrollTop = body.scrollHeight;
+    }
+
+    async function sendChatMsg() {
+      const inp = document.getElementById('chat-input');
+      const q = inp?.value.trim();
+      if (!q || ui.chatSending) return;
+      ui.chatMessages.push({ role: 'user', text: q });
+      ui.chatSending = true;
+      drawChat();
+      try {
+        const totals = getDayTotals(ui.selectedDate);
+        const reply = await callGeminiAPI({
+          prompt: q,
+          systemInstruction: `Eres ${state.fox.name}, asistente de FOX FIT. Usuario: ${state.profile.name}, objetivo: ${state.profile.goal}, calorías del día: ${Math.round(totals.calories)}/${state.targets.calories} kcal, alergias: ${state.profile.allergies}. Nunca recomiendes dietas extremas ni suplementos mágicos. Responde conciso en español.`
+        });
+        ui.chatMessages.push({ role: 'model', text: reply });
+      } catch (e) {
+        ui.chatMessages.push({ role: 'model', text: e.message || 'No pude responder en este momento.' });
+      } finally {
+        ui.chatSending = false;
+        drawChat();
+      }
+    }
+
+    function closeModal() {
+      stopExerciseVideo();
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initFoxAppIcon();
+      render();
+    });
+  </script>
+</body>
+</html>
